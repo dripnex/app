@@ -51,7 +51,7 @@
     "drizzle-kit": "^0.31.11",
     "react-email": "^6.11.16",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.8",
+    "vitest": "^4.1.11",
     "wrangler": "^4.168.0"
   }
 }
