@@ -28,7 +28,7 @@
   "devDependencies": {
     "@codemirror/commands": "^6.11.2",
     "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.0",
+    "@codemirror/view": "^6.44.2",
     "typescript": "^6.0.3",
     "vitest": "^4.1.11"
   },
