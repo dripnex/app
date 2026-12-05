@@ -36,22 +36,22 @@
     "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.3.1",
     "drizzle-orm": "^0.45.4",
-    "hono": "^4.13.22",
-    "jose": "^6.2.17",
+    "hono": "^4.13.23",
+    "jose": "^6.2.19",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "stripe": "^23.2.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261125.1",
-    "@react-email/ui": "^6.11.16",
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@react-email/ui": "^6.11.18",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "drizzle-kit": "^0.31.11",
-    "react-email": "^6.11.16",
+    "react-email": "^6.11.18",
     "typescript": "^6.0.3",
     "vitest": "^4.1.11",
-    "wrangler": "^4.168.0"
+    "wrangler": "^4.170.0"
   }
 }
