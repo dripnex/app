@@ -320,7 +320,7 @@ importers:
         version: link:../sync-core
       '@hono/zod-validator':
         specifier: ^0.9.1
-        version: 0.9.1(hono@5.0.3)(zod@4.6.7)
+        version: 0.9.1(hono@5.0.5)(zod@4.6.7)
       '@libsql/client':
         specifier: ^0.18.0
         version: 0.18.0
@@ -335,7 +335,7 @@ importers:
         version: 0.45.4(@cloudflare/workers-types@5.20261214.1)(@libsql/client@0.18.0)(@neondatabase/serverless@0.10.4)(@opentelemetry/api@1.10.0)(@types/better-sqlite3@7.6.13)(@types/pg@8.15.6)(better-sqlite3@13.2.0)(gel@2.2.0)(sql.js@1.14.1)
       hono:
         specifier: ^5.0.3
-        version: 5.0.3
+        version: 5.0.5
       jose:
         specifier: ^6.3.1
         version: 6.3.1
@@ -5435,8 +5435,8 @@ packages:
     resolution: {integrity: sha512-KmXvQAXwcAHV+muzbIwoJ23niEB5nMoDVr9WcRkU8mvjUECm/1+7v4Jgp7P7a+H6MLFrh+vXrGonGrGS+RQfkA==}
     engines: {node: '>=16.9.0'}
 
-  hono@5.0.3:
-    resolution: {integrity: sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw==}
+  hono@5.0.5:
+    resolution: {integrity: sha512-mvf36xYOsOlniL5LK7y1wyFKoF3YjoMDn82/IXNgTsYy9XXkpgr3/sfasrgo+ezNMwFjdS9uTOIjiHvtSztumw==}
     engines: {node: '>=22.12.0'}
 
   hook-std@4.0.0:
@@ -5615,8 +5615,8 @@ packages:
     resolution: {integrity: sha512-00LYkM6byILa9eQIx6qoaXCM40xTLd56AZ4vyaPW3YTyb49VZYPo5xsiAq4tuQ54GH4R7gVdYScJ1B7B77PuTg==}
     engines: {node: '>= 12'}
 
-  ip-address@10.7.7:
-    resolution: {integrity: sha512-He15rAs4jip5AEAz7XM9L+S6Y8LBMIDj6YewbYuJfmDnOCKWb+3TLOGnHFBTAIW7wpm5ohtZ+Xyo5PEaG+O2vQ==}
+  ip-address@10.7.8:
+    resolution: {integrity: sha512-+8FnKCMojco38ZaIPeXH3tuGvPugGeu9qn3047/yst8m7wfd4B9H4rXTi9rD3hRTIQqYEj8EAea0MpBHR0m6Lg==}
     engines: {node: '>= 12'}
 
   ipaddr.js@1.9.1:
@@ -6531,8 +6531,8 @@ packages:
       sass:
         optional: true
 
-  node-abi@3.106.0:
-    resolution: {integrity: sha512-+CZnaXAsONVtIsB75KZUvNNFnhyUsG8lpAO2Xq5zfLWFjEHNWSQNq6N+aBsqTX32gvCNCtCIrSZL9uNiU1rfJQ==}
+  node-abi@3.107.0:
+    resolution: {integrity: sha512-9rVZaxaRpY989jQiFYX0MApfv+WClSEQRf3iVk0fDCRmXLvhDhs8JxY0pW7YZZTkuTFeTpteCUAYWnx23w4IBA==}
     engines: {node: '>=10'}
 
   node-abi@4.43.0:
@@ -9278,7 +9278,7 @@ snapshots:
       detect-libc: 2.1.2
       fs-extra: 10.1.0
       got: 11.8.6
-      node-abi: 3.106.0
+      node-abi: 3.107.0
       node-api-version: 0.2.1
       ora: 5.4.1
       read-binary-file-arch: 1.0.6
@@ -9302,7 +9302,7 @@ snapshots:
 
   '@electron/universal@2.0.1':
     dependencies:
-      '@electron/asar': 3.4.1
+      '@electron/asar': 3.2.18
       '@malept/cross-spawn-promise': 2.0.0
       debug: 4.4.3
       dir-compare: 4.2.0
@@ -9657,9 +9657,9 @@ snapshots:
     dependencies:
       hono: 4.13.19
 
-  '@hono/zod-validator@0.9.1(hono@5.0.3)(zod@4.6.7)':
+  '@hono/zod-validator@0.9.1(hono@5.0.5)(zod@4.6.7)':
     dependencies:
-      hono: 5.0.3
+      hono: 5.0.5
       zod: 4.6.7
 
   '@humanfs/core@0.19.2':
@@ -11229,14 +11229,14 @@ snapshots:
 
   '@types/pg@8.11.6':
     dependencies:
-      '@types/node': 25.9.2
+      '@types/node': 26.6.12
       pg-protocol: 1.16.1
       pg-types: 4.1.0
     optional: true
 
   '@types/pg@8.15.6':
     dependencies:
-      '@types/node': 25.9.2
+      '@types/node': 26.6.12
       pg-protocol: 1.16.1
       pg-types: 2.2.0
     optional: true
@@ -13566,7 +13566,7 @@ snapshots:
 
   hono@4.13.19: {}
 
-  hono@5.0.3: {}
+  hono@5.0.5: {}
 
   hook-std@4.0.0: {}
 
@@ -13754,7 +13754,7 @@ snapshots:
 
   ip-address@10.7.6: {}
 
-  ip-address@10.7.7: {}
+  ip-address@10.7.8: {}
 
   ipaddr.js@1.9.1: {}
 
@@ -14849,7 +14849,7 @@ snapshots:
       - '@types/node'
       - babel-plugin-macros
 
-  node-abi@3.106.0:
+  node-abi@3.107.0:
     dependencies:
       semver: 7.8.6
 
@@ -15979,7 +15979,7 @@ snapshots:
 
   socks@2.8.11:
     dependencies:
-      ip-address: 10.7.7
+      ip-address: 10.7.8
       smart-buffer: 4.2.0
 
   sonic-boom@4.2.1:
