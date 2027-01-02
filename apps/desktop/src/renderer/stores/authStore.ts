@@ -168,8 +168,8 @@ export const useAuthStore = create<AuthState>()(set => ({
   },
 
   /**
-   * Logout and clear tokens. Clears this window immediately so AuthGate
-   * remounts even if Settings is a separate renderer from the main shell.
+   * Logout and clear tokens. Clears this window immediately. The other
+   * windows hear about it from the main process.
    */
   logout: async () => {
     applySignedOut();

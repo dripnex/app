@@ -17,8 +17,7 @@ export function useDeepLinks() {
 
   useEffect(() => {
     const apply = (link: DripnexDeepLink) => {
-      // Auth tokens are consumed in NotesApp via useAuthSessionEvents so
-      // AuthGate can verify before SignedInApp mounts.
+      // useAuthSessionEvents consumes auth tokens.
       if (link.kind === 'auth-verify') return;
       if (link.kind === 'note') {
         void dispatchCommand('app:open-note', {

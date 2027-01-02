@@ -6,11 +6,11 @@ polish does not invent a second system.
 **Source of truth (in this order):**
 
 1. `apps/desktop/src/renderer/ui/tokens/tokens.css` — shipped type, space, color
-2. This file — AuthGate / list / editor / empty-state rules
+2. This file — sign-in / list / editor / empty-state rules
 3. Existing desktop CSS modules and primitives (`Button`, `Input`)
 4. [`docs/BRAND.md`](./BRAND.md) — voice and anti-values, not a new palette
 
-AuthGate is the first window: [`docs/adr/002-authgate-stays.md`](./adr/002-authgate-stays.md).
+The workspace opens without an account: [`docs/adr/007-workspace-without-account.md`](./adr/007-workspace-without-account.md).
 
 ---
 
@@ -64,9 +64,8 @@ Accent (`--accent`) is for focus, selection underline, links, active
 toggles, and the `Button` primary fill. It is ink by default. Do not invent a second primary
 (no pale-blue tile).
 
-**AuthGate primary action** matches `Button` primary: `--accent` fill,
-`--text-on-accent` label, `--accent-hover` on hover. Secondary (“Request a new
-link”) matches `Button` secondary (border, no fill).
+**Sign-in** uses the `Button` primitives: primary to ask for the link,
+secondary to send it again.
 
 ---
 
@@ -78,13 +77,13 @@ link”) matches `Button` secondary (border, no fill).
 --text-base  13px   chrome controls
 --text-lg    15px   list titles, empty titles, editor title
 --text-xl    17px   reserved
---text-2xl   22px   AuthGate heading
+--text-2xl   22px   screen headings
 ```
 
-Weights: 400 body, 500 chrome titles, 600 AuthGate heading only.
+Weights: 400 body, 500 chrome titles, 600 screen headings only.
 Letter-spacing `--tracking-tight` on titles. Line-height
 `--leading-normal` (1.5) in chrome, `--leading-relaxed` (1.65) on
-AuthGate copy.
+longer copy.
 
 `body` is 14px. Do not invent a sixth size in a module.
 
@@ -105,11 +104,10 @@ Replacing the stack is a Tomás call.
 | Chrome headers | `--chrome-header-height` 44px, pad 8×10   |
 | List rows      | 10×14, 2px between title / meta / preview |
 | Empty states   | `--space-8` × `--space-6`, centered       |
-| AuthGate card  | `--space-6` sides, `--space-8` bottom     |
 | Forms          | `--space-2` between fields                |
 
 Radii: `--radius-sm` 4, `--radius-md` 5 (controls, rows),
-`--radius-lg` and `--radius-xl` 8 (menus, cards). The note sheet has none. AuthGate card is `--radius-xl`. Do not use 16px.
+`--radius-lg` and `--radius-xl` 8 (menus, cards). The note sheet has none. Do not use 16px.
 
 ---
 
