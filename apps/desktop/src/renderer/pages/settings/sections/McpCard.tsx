@@ -105,6 +105,7 @@ export function McpCard() {
         dbPath: info.dbPath,
         mcpCommand: info.mcpCommand,
         mcpArgs: info.mcpArgs,
+        mcpEnv: info.mcpEnv,
         url: info.url,
         token: info.token,
         httpEnabled: httpOn,

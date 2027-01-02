@@ -328,8 +328,9 @@ export function registerLocalServerHandlers(deps: LocalServerHandlerDeps): void 
           url: `http://127.0.0.1:${port}`,
           token: apiToken,
           dbPath: dataPaths.database,
-          mcpCommand: launch?.command ?? null,
-          mcpArgs: launch?.args ?? null,
+          mcpCommand: launch.command,
+          mcpArgs: launch.args,
+          mcpEnv: launch.env,
         };
       } catch (err) {
         return { ok: false, error: err instanceof Error ? err.message : String(err) };
