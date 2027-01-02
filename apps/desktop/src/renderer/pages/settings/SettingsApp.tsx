@@ -30,7 +30,7 @@ export function SettingsApp() {
   useOfficialThemes();
   useThemeOverrides();
   useAppearanceSettings();
-  useAuthSessionEvents();
+  useAuthSessionEvents({ consumeMagicLink: true });
   const [activeSection, setActiveSection] = useState<SettingsSection>(() =>
     sectionFromSearch(window.location.search)
   );

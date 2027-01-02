@@ -16,19 +16,11 @@ describe('Settings → Account Sign In', () => {
     expect(account).not.toMatch(/continue locally/i);
   });
 
-  it('portals the email field out of the Settings overflow clip', () => {
-    expect(magicLink).toContain('createPortal');
-    expect(magicLink).toContain('document.body');
+  it('asks for an email and nothing else', () => {
+    expect(magicLink).toContain('<Dialog.Portal>');
     expect(magicLink).toContain('id="settings-auth-email"');
     expect(magicLink).toContain('htmlFor="settings-auth-email"');
-    expect(magicLink).toContain('Send Magic Link');
-    expect(magicLink).toContain('data-auth-gate="magic-link"');
-    const css = readFileSync(
-      join(here, '../../../../components/auth/MagicLinkFlow.module.css'),
-      'utf8'
-    );
-    expect(css).not.toMatch(/backdrop-filter/);
-    expect(css).toContain('background: var(--glass-bg-fallback)');
-    expect(css).toMatch(/\.overlay\s*\{[^}]*isolation:\s*isolate/s);
+    expect(magicLink).toContain('Email me a link');
+    expect(magicLink).not.toMatch(/type="password"/);
   });
 });

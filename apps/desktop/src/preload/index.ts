@@ -35,8 +35,10 @@ import {
   createLocalServerApi,
   createIntegrationsApi,
   createMcpClientApi,
+  createStartupApi,
 } from './api';
 import type {
+  StartupAPI,
   NotesAPI,
   NotebooksAPI,
   DataAPI,
@@ -136,6 +138,7 @@ export interface DripnexAPI {
   localServer: LocalServerAPI;
   integrations: IntegrationsAPI;
   mcpClient: McpClientAPI;
+  startup: StartupAPI;
 }
 
 // Compose and expose the API
@@ -168,6 +171,7 @@ const api: DripnexAPI = {
   localServer: createLocalServerApi(),
   integrations: createIntegrationsApi(),
   mcpClient: createMcpClientApi(),
+  startup: createStartupApi(),
 };
 
 contextBridge.exposeInMainWorld('dripnex', api);

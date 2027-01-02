@@ -129,9 +129,8 @@ function NoteWindowContent({ noteId }: NoteWindowContentProps) {
 
   if (loading) {
     return (
-      <div className="note-window note-window--loading">
-        <div className="note-window__spinner" />
-        <span>Loading note...</span>
+      <div className="note-window note-window--loading" role="status">
+        <span>Opening the note…</span>
       </div>
     );
   }

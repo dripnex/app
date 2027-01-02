@@ -72,7 +72,7 @@ export function registerAuthSyncHandlers(deps: AuthSyncHandlerDeps): void {
           raw
         );
         const errorMessage = unreachable
-          ? 'Cannot reach api.dripnex.app. The API host is not live yet.'
+          ? 'Could not reach the sign-in service. Check your connection and try again.'
           : raw;
         console.error('[auth] magic-link failed', { raw, errorMessage });
         return {
@@ -99,6 +99,7 @@ export function registerAuthSyncHandlers(deps: AuthSyncHandlerDeps): void {
       try {
         const result = await client.verifyMagicLink(token);
         await storage.saveTokens(result.accessToken, result.refreshToken);
+        deps.broadcastToWindows('auth:signed-in', result.user);
         return { success: true, user: result.user };
       } catch (error) {
         return {

@@ -55,6 +55,8 @@ export interface WindowsAPI {
   closeSelf: () => Promise<{ ok: boolean }>;
   setButtonVisibility: (visible: boolean) => Promise<{ ok: boolean }>;
   setFrosted: (frosted: boolean) => Promise<{ ok: boolean }>;
+  /** Call once this window listens for `dripnex://` links. */
+  readyForLinks: () => void;
 }
 
 export interface ShareAPI {
@@ -126,6 +128,7 @@ export function createWindowsApi(): WindowsAPI {
     closeSelf: () => ipcRenderer.invoke('window:closeSelf'),
     setButtonVisibility: visible => ipcRenderer.invoke('window:setButtonVisibility', visible),
     setFrosted: frosted => ipcRenderer.invoke('window:setFrosted', frosted),
+    readyForLinks: () => ipcRenderer.send('app:links-ready'),
   };
 }
 

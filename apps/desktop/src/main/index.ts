@@ -86,13 +86,19 @@ import { registerNavigationGuards } from './network/navigation.js';
 import { broadcastToWindows } from './windows/broadcast.js';
 import { flushOpenEditors } from './windows/flushEditors.js';
 import { resolveDockIconPath } from './windows/icons.js';
-import { deliverDripnexUrl, queueDeepLink, parseDripnexUrl } from './windows/authDeepLink.js';
+import {
+  deliverDripnexUrl,
+  queueDeepLink,
+  parseDripnexUrl,
+  registerDeepLinkListeners,
+} from './windows/authDeepLink.js';
 import {
   createMainWindow,
   registerQuickCaptureShortcut,
   registerWindowHandlers,
   closeSettingsWindow,
 } from './windows/register.js';
+import { showStartupProblem } from './windows/startupProblem.js';
 import {
   applyDevelopmentModeFromSettings,
   registerDevelopmentMode,
@@ -483,6 +489,7 @@ app
     ipcMain.handle('app:version', () => app.getVersion());
     registerEditorHandlers();
 
+    registerDeepLinkListeners();
     ipcMain.on('theme:set-source', (_event, source: string) => {
       if (source === 'dark' || source === 'light' || source === 'system') {
         nativeTheme.themeSource = source;
@@ -618,7 +625,11 @@ app
   })
   .catch(err => {
     console.error('Failed to initialize app:', err);
-    app.quit();
+    showStartupProblem({
+      error: err,
+      libraryPath: dataPaths?.database ?? null,
+      libraryOpen: notebookRepository !== null,
+    });
   });
 
 app.on('window-all-closed', () => {
@@ -673,12 +684,17 @@ app.on('will-quit', () => {
   }
 });
 
+/** A sign-in link carries its token in the query, which must not reach the log. */
+function withoutQuery(url: string): string {
+  return url.replace(/\?.*$/s, '');
+}
+
 app.on('open-url', (event, url) => {
   event.preventDefault();
   const log = getLogger();
-  log.info({ url }, 'Deep link received');
+  log.info({ url: withoutQuery(url) }, 'Deep link received');
   if (!deliverDripnexUrl(url)) {
-    log.warn({ url }, 'Unknown deep link format');
+    log.warn({ url: withoutQuery(url) }, 'Unknown deep link format');
   }
 });
 
@@ -693,9 +709,12 @@ app.on('second-instance', (_event, commandLine) => {
   const deepLinkUrl = commandLine.find(arg => arg.startsWith('dripnex://'));
 
   if (deepLinkUrl) {
-    log.info({ url: deepLinkUrl }, 'Deep link received via second-instance (Windows/Linux)');
+    log.info(
+      { url: withoutQuery(deepLinkUrl) },
+      'Deep link received via second-instance (Windows/Linux)'
+    );
     if (!deliverDripnexUrl(deepLinkUrl)) {
-      log.warn({ url: deepLinkUrl }, 'Unknown deep link format');
+      log.warn({ url: withoutQuery(deepLinkUrl) }, 'Unknown deep link format');
     }
   }
 

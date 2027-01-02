@@ -31,6 +31,8 @@ export interface LaunchAppOptions {
    * Production launches must not set this. Pass false to assert the gate.
    */
   skipAuthGate?: boolean;
+  /** Put files in the data folder before the app starts. */
+  prepare?: (userDataDir: string) => Promise<void>;
 }
 
 /**
@@ -42,8 +44,10 @@ export interface LaunchAppOptions {
  */
 export async function launchApp({
   skipAuthGate = true,
+  prepare,
 }: LaunchAppOptions = {}): Promise<LaunchedApp> {
   const userDataDir = await mkdtemp(join(tmpdir(), 'dripnex-e2e-'));
+  await prepare?.(userDataDir);
 
   const app = await electron.launch({
     args: [

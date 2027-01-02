@@ -1,0 +1,59 @@
+.demo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(440px, 100%);
+}
+
+.label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+  color: var(--text-secondary);
+}
+
+.sheet {
+  box-sizing: border-box;
+  width: 100%;
+  height: 116px;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  resize: none;
+}
+
+textarea.sheet:focus {
+  outline: none;
+  border-color: var(--text-primary);
+}
+
+.server {
+  height: 80px;
+  margin: 0 0 var(--space-4);
+  padding: 0 var(--space-4);
+  overflow: hidden;
+  border-left: 2px solid var(--border-strong);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+textarea.sheet {
+  margin-bottom: var(--space-4);
+}
+
+.hint {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}

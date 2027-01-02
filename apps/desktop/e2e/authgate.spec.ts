@@ -27,7 +27,7 @@ test.describe('Workspace opens without an account', () => {
       await expect(settings.getByRole('heading', { name: 'Account' })).toBeVisible();
       await settings.getByRole('button', { name: 'Sign In' }).click();
       await expect(settings.getByLabel('Email')).toBeVisible();
-      await expect(settings.getByRole('button', { name: 'Send Magic Link' })).toBeVisible();
+      await expect(settings.getByRole('button', { name: 'Email me a link' })).toBeVisible();
     } finally {
       await cleanup();
     }

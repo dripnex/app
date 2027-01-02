@@ -24,18 +24,14 @@
   font-size: 14px;
 }
 
-.note-window__spinner {
-  width: 24px;
-  height: 24px;
-  border: 2px solid var(--border);
-  border-top-color: var(--accent);
-  border-radius: 50%;
-  animation: spin 0.8s linear infinite;
+/* A note opens in a few milliseconds. Words appear only when it takes longer. */
+.note-window--loading span {
+  animation: note-window-wait 120ms ease 400ms both;
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+@keyframes note-window-wait {
+  from {
+    opacity: 0;
   }
 }
 

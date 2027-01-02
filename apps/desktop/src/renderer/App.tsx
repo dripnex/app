@@ -20,7 +20,7 @@ import { resolveAppShell } from './utils/appShell';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import {
   useNavigation,
-  useFilteredNotes,
+  useFilteredNotesQuery,
   useSelectedNotebookId,
   useSelectedTag,
   useStatusFilter,
@@ -89,7 +89,7 @@ function NotesApp() {
     () => !localStorage.getItem('dripnex-onboarding-done')
   );
 
-  useAuthSessionEvents({ consumeMagicLink: true });
+  useAuthSessionEvents({ consumeMagicLink: true, announce: true });
 
   useEffect(() => {
     void useAuthStore.getState().loadSession();
@@ -153,7 +153,7 @@ function SignedInApp({
   }, [hideSidebar]);
 
   const navigation = useNavigation();
-  const filteredNotes = useFilteredNotes();
+  const { notes: filteredNotes, isPending: isListPending } = useFilteredNotesQuery();
   const selectedNotebookId = useSelectedNotebookId();
   const selectedTag = useSelectedTag();
   const statusFilter = useStatusFilter();
@@ -308,7 +308,7 @@ function SignedInApp({
     return notes;
   }, [filteredNotes, parsedSearch, searchNotebookId, searchNotesQuery.data]);
 
-  const isLoading = searchNotesQuery.isFetching && searchNotesQuery.isLoading;
+  const isLoading = isListPending || (searchNotesQuery.isFetching && searchNotesQuery.isLoading);
 
   const {
     createNoteWith,

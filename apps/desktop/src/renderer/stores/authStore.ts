@@ -252,6 +252,17 @@ export function applySignedOut(): void {
   });
 }
 
+/** Another window finished signing in. Tokens are already saved by the main process. */
+export function applySignedIn(user: User): void {
+  useAuthStore.setState({
+    user,
+    isAuthenticated: true,
+    isLoading: false,
+    error: null,
+    sessionHydrated: true,
+  });
+}
+
 // ============================================================================
 // Selectors
 // ============================================================================

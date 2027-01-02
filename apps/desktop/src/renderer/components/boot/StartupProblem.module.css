@@ -1,0 +1,62 @@
+.screen {
+  box-sizing: border-box;
+  height: 100vh;
+  padding: var(--space-6);
+  overflow: auto;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+.sheet {
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: var(--space-8);
+  background: var(--bg-elevated);
+}
+
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.body {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+}
+
+.path,
+.detail {
+  font-family: var(--font-mono);
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.path {
+  margin: var(--space-2) 0 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 var(--space-6);
+}
+
+.label {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-normal);
+  color: var(--text-muted);
+}
+
+.detail {
+  margin: 0;
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+}
