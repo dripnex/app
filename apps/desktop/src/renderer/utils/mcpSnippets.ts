@@ -1,6 +1,8 @@
 export interface McpLaunch {
   command: string;
   args: string[];
+  /** Variables the command itself needs, apart from how it reaches the notes. */
+  env: Record<string, string>;
   dbPath: string;
   localServerUrl?: string;
   localToken?: string;
@@ -17,13 +19,15 @@ export function usesLocalHttp(launch: McpLaunch): boolean {
 }
 
 function envPairs(launch: McpLaunch): Array<[string, string]> {
+  const own = Object.entries(launch.env);
   if (launch.localServerUrl && launch.localToken) {
     return [
+      ...own,
       ['DRIPNEX_LOCAL_SERVER_URL', launch.localServerUrl],
       ['DRIPNEX_LOCAL_TOKEN', launch.localToken],
     ];
   }
-  return [['DRIPNEX_DB_PATH', launch.dbPath]];
+  return [...own, ['DRIPNEX_DB_PATH', launch.dbPath]];
 }
 
 export function buildClaudeSnippet(launch: McpLaunch): string {
@@ -47,20 +51,21 @@ export function buildCodexSnippet(launch: McpLaunch): string {
   ].join('\n');
 }
 
-export const FALLBACK_MCP_ENTRY = '/ABS/PATH/dripnex/packages/mcp-server/src/index.ts';
-
 export function launchFromConnection(info: {
   dbPath: string;
-  mcpCommand: string | null;
-  mcpArgs: string[] | null;
+  mcpCommand: string;
+  mcpArgs: string[];
+  mcpEnv: Record<string, string>;
   url?: string;
   token?: string;
   httpEnabled?: boolean;
 }): McpLaunch {
-  const base: McpLaunch =
-    info.mcpCommand && info.mcpArgs
-      ? { command: info.mcpCommand, args: info.mcpArgs, dbPath: info.dbPath }
-      : { command: 'npx', args: ['-y', 'tsx', FALLBACK_MCP_ENTRY], dbPath: info.dbPath };
+  const base: McpLaunch = {
+    command: info.mcpCommand,
+    args: info.mcpArgs,
+    env: info.mcpEnv,
+    dbPath: info.dbPath,
+  };
 
   if (info.httpEnabled && info.url && info.token) {
     base.localServerUrl = info.url;

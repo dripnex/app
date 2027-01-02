@@ -32,7 +32,16 @@ function dayjsEsm(): Plugin {
 }
 
 export default defineConfig({
-  main: {},
+  main: {
+    build: {
+      rollupOptions: {
+        input: {
+          index: resolve(__dirname, 'src/main/index.ts'),
+          mcpServer: resolve(__dirname, 'src/main/mcpServerEntry.ts'),
+        },
+      },
+    },
+  },
   preload: {},
   renderer: {
     // Bind IPv4 on a port Docker/other Vite apps do not steal.

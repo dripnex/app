@@ -5,6 +5,8 @@ export const LOCAL_SERVER_BRIDGE_STALE =
 
 export const MCP_STARTING = 'Starting the local server. Snippets appear when it is up.';
 export const MCP_DID_NOT_START = 'The local MCP server did not start.';
+export const MCP_NO_STABLE_PATH =
+  'The AppImage moves every time it starts, so agents can’t find it. Install the .deb to connect one.';
 export const MCP_LOAD_ERROR = 'Could not load MCP connection.';
 
 export const HTTP_STARTING = 'Starting the loopback API. URL and token appear when it is up.';

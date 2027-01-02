@@ -12,8 +12,10 @@ export interface LocalServerConnectionInfo {
   url: string;
   token: string;
   dbPath: string;
+  /** How an agent starts the MCP server that ships with the app. Null if this install has no stable path. */
   mcpCommand: string | null;
-  mcpArgs: string[] | null;
+  mcpArgs: string[];
+  mcpEnv: Record<string, string>;
 }
 
 export interface LocalServerAPI {
@@ -44,8 +46,9 @@ export function createLocalServerApi(): LocalServerAPI {
         url: result.url as string,
         token: result.token as string,
         dbPath: result.dbPath as string,
-        mcpCommand: (result.mcpCommand as string | null) ?? null,
-        mcpArgs: (result.mcpArgs as string[] | null) ?? null,
+        mcpCommand: result.mcpCommand as string | null,
+        mcpArgs: result.mcpArgs as string[],
+        mcpEnv: result.mcpEnv as Record<string, string>,
       };
     },
     setWrites: writes => ipcRenderer.invoke('localServer:setWrites', writes),

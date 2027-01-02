@@ -1,6 +1,6 @@
 # Dripnex — Now / Next / Not
 
-Living board. Seeded as note `dripnex-now` so MCP agents can search `NOW`.
+Living board. Development builds seed it as note `dripnex-now` so MCP agents can search `NOW`.
 
 #now #roadmap #debt
 

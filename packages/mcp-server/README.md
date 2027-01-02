@@ -5,16 +5,23 @@ your notes. Prefer Dripnex Local HTTP when the desktop loopback API is
 running. Fall back to opening the same SQLite file as the app (WAL) when
 the HTTP env is not set.
 
-## Cursor / Grok / Claude Code
+## Claude Code / Codex
 
-Local HTTP (Settings → Integrations → Local HTTP, default port 29168):
+The app ships this server. In Settings → Integrations, turn on MCP and copy the
+command for your agent. It runs on the app's own binary, so neither Node nor
+this repo is needed.
+
+## From a checkout
+
+Run the source with `tsx` (`dist/` imports workspace packages that are TypeScript
+source, so plain `node dist/index.js` does not start):
 
 ```json
 {
   "mcpServers": {
     "dripnex": {
       "command": "npx",
-      "args": ["tsx", "/ABS/PATH/readide/packages/mcp-server/src/index.ts"],
+      "args": ["tsx", "/ABS/PATH/dripnex/packages/mcp-server/src/index.ts"],
       "env": {
         "DRIPNEX_LOCAL_SERVER_URL": "http://127.0.0.1:29168",
         "DRIPNEX_LOCAL_TOKEN": "<token from Settings → Integrations → Local HTTP>"
@@ -33,7 +40,7 @@ SQLite fallback (no Local HTTP):
   "mcpServers": {
     "dripnex": {
       "command": "npx",
-      "args": ["tsx", "/ABS/PATH/readide/packages/mcp-server/src/index.ts"],
+      "args": ["tsx", "/ABS/PATH/dripnex/packages/mcp-server/src/index.ts"],
       "env": {
         "DRIPNEX_DB_PATH": "/ABS/PATH/to/dripnex.db"
       }

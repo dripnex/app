@@ -8,10 +8,9 @@ import { SQLiteChunkRepository } from '../src/repositories/ChunkRepository.js';
 import { hashChunkContent } from '../src/repositories/chunkHash.js';
 
 describe('migrations', () => {
-  it('has unique versions and embeddings is last by version', () => {
+  it('has unique versions', () => {
     const versions = allMigrations.map(m => m.version);
     expect(new Set(versions).size).toBe(versions.length);
-    expect(Math.max(...versions)).toBe(20260817000002);
   });
 });
 

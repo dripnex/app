@@ -81,6 +81,7 @@
     "@dripnex/embeds": "workspace:*",
     "@dripnex/licensing": "workspace:*",
     "@dripnex/markdown": "workspace:*",
+    "@dripnex/mcp-server": "workspace:*",
     "@dripnex/plugin-api": "workspace:*",
     "@dripnex/product-config": "workspace:*",
     "@dripnex/storage-core": "workspace:*",

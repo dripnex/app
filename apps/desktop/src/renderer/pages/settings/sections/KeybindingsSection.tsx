@@ -5,14 +5,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Keyboard } from 'lucide-react';
 import { formatKeybinding, parseKeymap, type CommandDefinition } from '@dripnex/command-registry';
-import { editorCommands, appCommands, aiCommands } from '@dripnex/command-registry/definitions';
+import { editorCommands, aiCommands } from '@dripnex/command-registry/definitions';
 import { Button, toast } from '../../../ui/primitives';
+import { availableAppCommands } from '../../../utils/availableCommands';
 import { SettingGroup } from '../components/SettingGroup';
 import { SettingRow } from '../components/SettingRow';
 import styles from './Section.module.css';
 import keyStyles from './Keybindings.module.css';
 
-const ALL_COMMANDS: CommandDefinition[] = [...editorCommands, ...appCommands, ...aiCommands];
+const ALL_COMMANDS: CommandDefinition[] = [
+  ...editorCommands,
+  ...availableAppCommands,
+  ...aiCommands,
+];
 
 export function KeybindingsSection() {
   const [overrides, setOverrides] = useState<Map<string, string>>(new Map());

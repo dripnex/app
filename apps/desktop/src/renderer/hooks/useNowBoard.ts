@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { NoteSnapshot } from '../../preload/index';
 import {
   NOW_BOARD_CONTENT,
+  NOW_BOARD_ENABLED,
   NOW_BOARD_ID,
   NOW_BOARD_NOTEBOOK_ID,
   NOW_BOARD_TAGS,
@@ -10,7 +11,7 @@ import {
 import { noteKeys } from './useNotes';
 
 export async function ensureNowBoard(): Promise<{ note: NoteSnapshot; created: boolean } | null> {
-  if (!window.dripnex?.notes) return null;
+  if (!NOW_BOARD_ENABLED || !window.dripnex?.notes) return null;
   const existing = await window.dripnex.notes.get(NOW_BOARD_ID);
   if (existing.ok) {
     return { note: existing.data, created: false };
@@ -31,7 +32,7 @@ export async function ensureNowBoard(): Promise<{ note: NoteSnapshot; created: b
   return { note: created.data, created: true };
 }
 
-/** Creates the living board note once if it is missing. */
+/** Creates the living board note once if it is missing. Does nothing in production builds. */
 export function useEnsureNowBoard(): void {
   const queryClient = useQueryClient();
 

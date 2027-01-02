@@ -1,6 +1,10 @@
+import { defaultKeymap } from '@codemirror/commands';
+import { searchKeymap } from '@codemirror/search';
+import { EditorState } from '@codemirror/state';
+import { keymap } from '@codemirror/view';
 import { CommandRegistry } from '@dripnex/command-registry';
 import { describe, expect, it } from 'vitest';
-import { eventToKeybinding, findCommandForKey } from '../commandKeys';
+import { editorBindsKey, eventToKeybinding, findCommandForKey } from '../commandKeys';
 
 const key = (init: Partial<KeyboardEvent>) =>
   eventToKeybinding({
@@ -54,7 +58,35 @@ describe('findCommandForKey', () => {
     expect(find('b', 'editor')).toBe('editor:bold');
   });
 
+  it('leaves a chord the editor binds itself to the editor', () => {
+    const p = { key: 'p', modifiers: ['Mod' as const] };
+    expect(findCommandForKey(registry, p, 'editor', true)).toBeUndefined();
+  });
+
   it('never turns a plain letter into an app shortcut', () => {
     expect(find('x', 'note-list', false)).toBeUndefined();
+  });
+});
+
+describe('editorBindsKey', () => {
+  const state = EditorState.create({
+    extensions: keymap.of([...defaultKeymap, ...searchKeymap]),
+  });
+  const binds = (apple: boolean, k: string, held: Partial<KeyboardEvent>) =>
+    editorBindsKey(
+      state,
+      { key: k, code: '', metaKey: false, ctrlKey: false, shiftKey: false, altKey: false, ...held },
+      apple
+    );
+
+  it.each(['d', 'g', '[', ']'])('keeps Mod+%s for the editor', k => {
+    expect(binds(true, k, { metaKey: true })).toBe(true);
+    expect(binds(false, k, { ctrlKey: true })).toBe(true);
+  });
+
+  it.each(['n', 'p', 'o'])('frees Mod+%s for the app, but not Ctrl+%s on a Mac', k => {
+    expect(binds(true, k, { metaKey: true })).toBe(false);
+    expect(binds(false, k, { ctrlKey: true })).toBe(false);
+    expect(binds(true, k, { ctrlKey: true })).toBe(true);
   });
 });

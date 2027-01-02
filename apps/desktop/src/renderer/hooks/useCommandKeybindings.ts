@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
+import { EditorView } from '@codemirror/view';
 import { allowsAppCommandInForm, ownsEscape, resolveCommandContext } from '../utils/commandContext';
-import { eventToKeybinding, findCommandForKey } from '../utils/commandKeys';
+import { editorBindsKey, eventToKeybinding, findCommandForKey } from '../utils/commandKeys';
 import { registry, getEditorView } from './useCommandRegistry';
 
 /**
@@ -44,7 +45,11 @@ export function useCommandKeybindings(options?: UseCommandKeybindingsOptions): v
       if (!kb) return;
       if (kb.modifiers.length === 0 && context !== 'note-list') return;
 
-      let command = findCommandForKey(registry, kb, context);
+      const surface =
+        context === 'editor' && e.target instanceof Element ? e.target.closest('.cm-editor') : null;
+      const focused = surface instanceof HTMLElement ? EditorView.findFromDOM(surface) : null;
+      const taken = focused !== null && editorBindsKey(focused.state, e);
+      let command = findCommandForKey(registry, kb, context, taken);
 
       // If in editor context and command is editor-specific, check view exists
       if (command?.context === 'editor') {

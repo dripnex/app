@@ -329,7 +329,8 @@ export function registerLocalServerHandlers(deps: LocalServerHandlerDeps): void 
           token: apiToken,
           dbPath: dataPaths.database,
           mcpCommand: launch?.command ?? null,
-          mcpArgs: launch?.args ?? null,
+          mcpArgs: launch?.args ?? [],
+          mcpEnv: launch?.env ?? {},
         };
       } catch (err) {
         return { ok: false, error: err instanceof Error ? err.message : String(err) };

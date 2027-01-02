@@ -1,37 +1,25 @@
-import { existsSync } from 'fs';
-import { join } from 'path';
+import { join } from 'node:path';
 import { app } from 'electron';
 
 export interface McpLaunchSpec {
   command: string;
   args: string[];
+  env: Record<string, string>;
 }
 
 /**
- * Find a runnable @dripnex/mcp-server entry on this machine.
- * Packaged builds typically return null — the UI then shows a fallback path.
+ * How an agent starts the MCP server that ships with this app. It runs on the
+ * app's own binary, so the user needs neither Node nor a checkout of the repo.
+ *
+ * Null in an AppImage: it mounts in a new folder under /tmp on every start. A
+ * saved command would outlive that folder, and any local user could recreate
+ * the path and have the agent run their file.
  */
-export function resolveMcpLaunch(): McpLaunchSpec | null {
-  const roots = [app.getAppPath(), process.cwd()];
-  const distRels = [
-    'packages/mcp-server/dist/index.js',
-    '../packages/mcp-server/dist/index.js',
-    '../../packages/mcp-server/dist/index.js',
-    '../../../packages/mcp-server/dist/index.js',
-  ];
-  const srcRels = distRels.map(rel => rel.replace('dist/index.js', 'src/index.ts'));
-
-  for (const root of roots) {
-    for (const rel of distRels) {
-      const candidate = join(root, rel);
-      if (existsSync(candidate)) return { command: 'node', args: [candidate] };
-    }
-  }
-  for (const root of roots) {
-    for (const rel of srcRels) {
-      const candidate = join(root, rel);
-      if (existsSync(candidate)) return { command: 'npx', args: ['-y', 'tsx', candidate] };
-    }
-  }
-  return null;
+export function resolveMcpLaunch(env: NodeJS.ProcessEnv = process.env): McpLaunchSpec | null {
+  if (env.APPIMAGE) return null;
+  return {
+    command: process.execPath,
+    args: [join(app.getAppPath(), 'out/main/mcpServer.js')],
+    env: { ELECTRON_RUN_AS_NODE: '1' },
+  };
 }

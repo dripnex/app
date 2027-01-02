@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FALLBACK_MCP_ENTRY,
   buildClaudeSnippet,
   buildCodexSnippet,
   launchFromConnection,
@@ -11,12 +10,14 @@ import {
 const sqliteLaunch = {
   command: 'npx',
   args: ['-y', 'tsx', '/tmp/mcp/index.ts'],
+  env: {},
   dbPath: '/tmp/dripnex.db',
 };
 
 const httpLaunch = {
   command: 'npx',
   args: ['-y', 'tsx', '/tmp/mcp/index.ts'],
+  env: {},
   dbPath: '/tmp/dripnex.db',
   localServerUrl: 'http://127.0.0.1:29168',
   localToken: 'placeholder-token',
@@ -64,42 +65,20 @@ describe('mcpSnippets', () => {
     expect(buildCodexSnippet(httpLaunch)).not.toContain('DRIPNEX_DB_PATH');
   });
 
-  it('falls back to a documented path when the app cannot see mcp-server', () => {
-    const fallback = launchFromConnection({
-      dbPath: '/tmp/dripnex.db',
-      mcpCommand: null,
-      mcpArgs: null,
-    });
-    expect(fallback.args.at(-1)).toBe(FALLBACK_MCP_ENTRY);
-    expect(usesLocalHttp(fallback)).toBe(false);
-    expect(
-      launchFromConnection({
-        dbPath: '/tmp/dripnex.db',
-        mcpCommand: 'node',
-        mcpArgs: ['/built/index.js'],
-      })
-    ).toEqual({
-      command: 'node',
-      args: ['/built/index.js'],
-      dbPath: '/tmp/dripnex.db',
-    });
-  });
-
-  it('keeps the path placeholder but does not prefer SQLite when HTTP is on', () => {
+  it('runs the server on the app binary, in Node mode, with a quoted path', () => {
     const launch = launchFromConnection({
       dbPath: '/tmp/dripnex.db',
-      mcpCommand: null,
-      mcpArgs: null,
+      mcpCommand: '/Applications/My Apps/Dripnex.app/Contents/MacOS/Dripnex',
+      mcpArgs: ['/Applications/app.asar/out/main/mcpServer.js'],
+      mcpEnv: { ELECTRON_RUN_AS_NODE: '1' },
       url: 'http://127.0.0.1:29168',
       token: 'placeholder-token',
       httpEnabled: true,
     });
-    expect(launch.args.at(-1)).toBe(FALLBACK_MCP_ENTRY);
-    expect(launch.localServerUrl).toBe('http://127.0.0.1:29168');
-    expect(launch.localToken).toBe('placeholder-token');
-    expect(buildClaudeSnippet(launch)).toContain('DRIPNEX_LOCAL_SERVER_URL=http://127.0.0.1:29168');
-    expect(buildClaudeSnippet(launch)).toContain('DRIPNEX_LOCAL_TOKEN=placeholder-token');
-    expect(buildClaudeSnippet(launch)).not.toContain('DRIPNEX_DB_PATH');
+    expect(buildClaudeSnippet(launch)).toBe(
+      "claude mcp add dripnex --env ELECTRON_RUN_AS_NODE=1 --env DRIPNEX_LOCAL_SERVER_URL=http://127.0.0.1:29168 --env DRIPNEX_LOCAL_TOKEN=placeholder-token -- '/Applications/My Apps/Dripnex.app/Contents/MacOS/Dripnex' /Applications/app.asar/out/main/mcpServer.js"
+    );
+    expect(buildCodexSnippet(launch)).toContain('ELECTRON_RUN_AS_NODE = "1"');
   });
 
   it('does not put URL and token in the snippet when HTTP is off', () => {
@@ -107,6 +86,7 @@ describe('mcpSnippets', () => {
       dbPath: '/tmp/dripnex.db',
       mcpCommand: 'node',
       mcpArgs: ['/built/index.js'],
+      mcpEnv: {},
       url: 'http://127.0.0.1:29168',
       token: 'placeholder-token',
       httpEnabled: false,
