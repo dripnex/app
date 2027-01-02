@@ -14,7 +14,6 @@ export type MotionEventName =
   | 'list-in'
   | 'list-select'
   | 'welcome-in'
-  | 'gate-in'
   | 'sidebar-in'
   | 'chrome-hover'
   | 'chrome-press'
@@ -210,7 +209,7 @@ export function playMotion(
       onComplete: options.onComplete,
     });
   }
-  if (name === 'welcome-in' || name === 'gate-in') {
+  if (name === 'welcome-in') {
     return gsap.fromTo(
       target,
       { opacity: 0, y: 8 },

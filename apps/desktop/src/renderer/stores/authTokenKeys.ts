@@ -1,5 +1,5 @@
 /**
- * Renderer leftovers that must not skip AuthGate after Sign Out.
+ * Renderer leftovers that must not look like a session after Sign Out.
  *
  * Session JWTs live in main-process TokenStorage (`auth.encrypted`), not
  * localStorage. Older builds still wrote persist blobs here; Sign Out

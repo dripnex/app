@@ -60,11 +60,6 @@ describe('gsapRuntime', () => {
     expect(welcome?.vars.y).toBe(0);
     gsap.killTweensOf(row);
 
-    const gate = playMotion('gate-in', target);
-    expect(gate?.vars.duration).toBeCloseTo(0.18);
-    expect(gate?.vars.y).toBe(0);
-    gsap.killTweensOf(row);
-
     const sidebar = playMotion('sidebar-in', target);
     expect(sidebar?.vars.duration).toBeCloseTo(0.18);
     expect(sidebar?.vars.x).toBe(0);
@@ -86,10 +81,10 @@ describe('gsapRuntime', () => {
     gsap.killTweensOf(row);
   });
 
-  it('snaps gate-in when Performance is Low', () => {
+  it('snaps welcome-in when Performance is Low', () => {
     setPerformanceLow(true);
     const card = { opacity: 0, x: 0, y: 8, scale: 1 };
-    expect(playMotion('gate-in', card as unknown as Element)).toBeNull();
+    expect(playMotion('welcome-in', card as unknown as Element)).toBeNull();
     expect(card.opacity).toBe(1);
     expect(card.y).toBe(0);
   });
