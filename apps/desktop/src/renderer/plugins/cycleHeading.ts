@@ -68,7 +68,7 @@ export const cycleHeadingPlugin: PluginManifest = {
       },
       cycle
     );
-    const removeMenu = context.menu.add({ label: 'Cycle Heading', click: cycle });
+    const removeMenu = context.menu.add({ label: 'Cycle Heading', command: 'cycle' });
 
     return {
       dispose() {

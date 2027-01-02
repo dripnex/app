@@ -20,27 +20,22 @@ export function relatedBySharedTags(
 
 function LinkList({
   title,
-  empty,
   items,
   onOpen,
 }: {
   title: string;
-  empty: string;
   items: Array<{ id: string; title: string }>;
   onOpen: (id: string) => void;
 }) {
+  if (items.length === 0) return null;
   return (
     <div className={sc('panel')}>
       <h3 className={sc('title')}>{title}</h3>
-      {items.length === 0 ? (
-        <p className={sc('empty')}>{empty}</p>
-      ) : (
-        items.map(item => (
-          <button key={item.id} type="button" className={sc('row')} onClick={() => onOpen(item.id)}>
-            {item.title}
-          </button>
-        ))
-      )}
+      {items.map(item => (
+        <button key={item.id} type="button" className={sc('row')} onClick={() => onOpen(item.id)}>
+          {item.title}
+        </button>
+      ))}
     </div>
   );
 }
@@ -75,7 +70,6 @@ function BacklinksPanel({ meta }: ZoneComponentProps) {
   return (
     <LinkList
       title="Backlinks"
-      empty="No notes link here"
       items={items}
       onOpen={id => void ctx.dispatchCommand('app:open-note', { noteId: id })}
     />
@@ -112,7 +106,6 @@ function RelatedPanel({ meta }: ZoneComponentProps) {
   return (
     <LinkList
       title="Related"
-      empty="No shared tags"
       items={items}
       onOpen={id => void ctx.dispatchCommand('app:open-note', { noteId: id })}
     />

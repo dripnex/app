@@ -61,11 +61,11 @@ Prefer:
 | Danger      | `--danger`                                    |
 
 Accent (`--accent`) is for focus, selection underline, links, active
-toggles, and the `Button` primary fill. Do not invent a second primary
-(no black CTA, no pale-blue tile).
+toggles, and the `Button` primary fill. It is ink by default. Do not invent a second primary
+(no pale-blue tile).
 
 **AuthGate primary action** matches `Button` primary: `--accent` fill,
-`--bg-base` label, `--accent-hover` on hover. Secondary (“Request a new
+`--text-on-accent` label, `--accent-hover` on hover. Secondary (“Request a new
 link”) matches `Button` secondary (border, no fill).
 
 ---
@@ -73,12 +73,12 @@ link”) matches `Button` secondary (border, no fill).
 ## Type
 
 ```
---text-xs    11px   meta, chips, list footer
---text-sm    12px   hints, search, toolbar labels
+--text-xs    12px   meta, chips, list footer
+--text-sm    13px   hints, search, toolbar labels
 --text-base  13px   chrome controls
---text-lg    14px   list titles, empty titles, editor title
---text-xl    16px   reserved
---text-2xl   18px   AuthGate heading
+--text-lg    15px   list titles, empty titles, editor title
+--text-xl    17px   reserved
+--text-2xl   22px   AuthGate heading
 ```
 
 Weights: 400 body, 500 chrome titles, 600 AuthGate heading only.
@@ -88,8 +88,9 @@ AuthGate copy.
 
 `body` is 14px. Do not invent a sixth size in a module.
 
-Font: `--font-sans` (system UI stack already in tokens). Editor body:
-user preference, default `--font-mono`. Do not set Helvetica as the
+Font: `--font-sans` is Atkinson Hyperlegible Next. Editor body: user
+preference, default Atkinson Hyperlegible Mono (`--font-mono`). The files and
+their OFL licenses are in `src/renderer/assets/fonts`. Do not set Helvetica as the
 first family to mimic the parking page. If a font “speaks”, it is wrong.
 Replacing the stack is a Tomás call.
 
@@ -107,27 +108,31 @@ Replacing the stack is a Tomás call.
 | AuthGate card  | `--space-6` sides, `--space-8` bottom     |
 | Forms          | `--space-2` between fields                |
 
-Radii: `--radius-sm` 4, `--radius-md` 6, `--radius-lg` 8,
-`--radius-xl` 12. AuthGate card is `--radius-xl`. Do not use 16px.
+Radii: `--radius-sm` 4, `--radius-md` 5 (controls, rows),
+`--radius-lg` and `--radius-xl` 8 (menus, cards). The note sheet has none. AuthGate card is `--radius-xl`. Do not use 16px.
 
 ---
 
 ## Color (shipped vs brand vs site)
 
-Shipped desktop (v0.16.0 tokens):
+Ink and pencil. You write in ink; an agent writes in pencil.
 
-- Dark surfaces: `#0a0b0d` / `#111214` / `#18191c`
-- Light surfaces: warm paper `#f3f2ee` / `#e7e5df` / `#fffcf7`
-- Default accent: teal `#5eead4` dark, `#0d8a80` light
+| Role                         | Light     | Dark      |
+| ---------------------------- | --------- | --------- |
+| Desk, sidebar `--bg-surface` | `#dde3e3` | `#1b2023` |
+| Panel, list `--bg-inset`     | `#e9edec` | `#22282b` |
+| Sheet, note `--bg-elevated`  | `#ffffff` | `#2b3235` |
+| Ink `--text-primary`         | `#20272a` | `#ecf0ef` |
+| Pencil `--pencil-ink`        | `#0f5c75` | `#a9dfef` |
+| Red `--danger`               | `#ad2e2c` | `#f5a69e` |
 
-`docs/BRAND.md` specifies a muted gray accent (`#6b7280`) and off-white
-`#fafaf9`. The 2026 marketing redesign draft used violet/indigo. Public
-`dripnex.app` is a GoDaddy parking page; `dripnex.github.io/readide` is 404. **Do not change the shipped teal or logo in polish PRs.** Tomás
-owns that call.
-
-Nested markdown list marks still use blue (`#60a5fa`) and violet
-(`#c4b5fd`). That violates the brand “no SaaS blue / no AI purple”
-rule. Tracked as a follow-up, not changed here.
+- The default accent is ink: `--accent` points at `--text-primary`, so it
+  follows light, dark and named palettes. People can pick another in Settings.
+- Text on an accent fill is always `--text-on-accent`. Never `white` or
+  `--bg-base`: ink is near-white in dark.
+- `--pencil`, `--pencil-wash` and `--pencil-ink` mean an agent wrote,
+  suggested or is running this. Do not use them, or any blue, for anything else
+  in the chrome. Tag and note-kind colors are the person's own.
 
 ---
 
@@ -155,6 +160,13 @@ tags) stay text-only.
 
 ---
 
+## Welcome
+
+First launch is a sheet, not a pitch. `Welcome.tsx` puts a small Markdown editor
+on the desk. The margin lists what Dripnex reads from it (title, tasks, tags,
+links); an empty row is a button that writes its mark. Whatever is written
+becomes the first note, whichever way the person leaves.
+
 ## AuthGate
 
 AuthGate is the first window. Sign in / Sign up tabs, magic-link email.
@@ -168,7 +180,7 @@ Visual rules:
 - Follows `data-color-scheme` like the rest of the app.
 - Tabs sit on `--bg-inset`; active tab is `--bg-elevated`.
 - Input focus matches the Input primitive (accent border + muted ring).
-- Primary button matches `Button` primary (`--accent` fill). No black CTA.
+- Primary button matches `Button` primary (`--accent` fill).
 
 Whether the mesh stays at all is a Tomás call (brand says no
 gradients). Polish may quiet it; do not remove the gate.

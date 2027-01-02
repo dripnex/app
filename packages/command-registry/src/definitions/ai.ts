@@ -40,7 +40,7 @@ export const aiCommands: CommandDefinition[] = [
     description: 'Open AI panel in knowledge mode to ask questions about your notes',
     category: 'ai',
     context: 'global',
-    defaultKeybinding: { key: 'k', modifiers: ['Mod', 'Shift'] },
+    defaultKeybinding: { key: 'k', modifiers: ['Mod', 'Alt'] },
     icon: 'BookOpen',
     showInPalette: true,
   },

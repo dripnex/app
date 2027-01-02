@@ -4,7 +4,7 @@
  * (Linux Electron compositor can cover the AuthGate form).
  */
 
-export const ACCENT_FALLBACK = '#5eead4';
+export const ACCENT_FALLBACK = '#ecf0ef';
 export const GLITCH_SPEED_MS = 50;
 export const FONT_SIZE = 16;
 export const CHAR_WIDTH = 10;
@@ -79,7 +79,8 @@ export function mixTowardBlack(color: Rgb, amount: number): Rgb {
 
 /** Accent plus two darker/muted siblings. Not the stock forest-green matrix. */
 export function glitchColorsFromAccent(accent: string): [Rgb, Rgb, Rgb] {
-  const base = parseCssColor(accent) ?? parseCssColor(ACCENT_FALLBACK) ?? { r: 94, g: 234, b: 212 };
+  const base = parseCssColor(accent) ??
+    parseCssColor(ACCENT_FALLBACK) ?? { r: 236, g: 240, b: 239 };
   return [base, mixTowardBlack(base, 0.42), mixTowardBlack(base, 0.68)];
 }
 

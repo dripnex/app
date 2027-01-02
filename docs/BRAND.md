@@ -88,18 +88,22 @@ If something visual or verbal communicates any of these — it's wrong, even if 
 ## Color System (light mode)
 
 ```css
---bg: #fafaf9; /* off-white, not pure white */
---text-primary: #1c1c1c; /* soft black */
---text-secondary: #555555; /* editorial gray */
---border: #e5e5e5; /* silent lines */
---accent: #6b7280; /* muted blue-gray */
+--bg-surface: #dde3e3; /* desk */
+--bg-inset: #e9edec; /* panel */
+--bg-elevated: #ffffff; /* sheet */
+--text-primary: #20272a; /* ink, and the default accent */
+--text-secondary: #465155;
+--border: #c3cccc;
+--pencil-ink: #0f5c75; /* agents only */
 ```
+
+Dark values and usage: `docs/VISUAL_LANGUAGE.md`.
 
 **Rules:**
 
 - No gradients
-- No SaaS blue
-- No success green
+- Blue only for what an agent does
+- Green only for the Completed status and success messages
 - No AI purple
 - No vibrant colors
 - Maximum 1 accent

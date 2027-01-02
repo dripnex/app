@@ -4,7 +4,7 @@
  * All editor-related settings: interface, text appearance, markdown.
  */
 
-import { useSettingsStore, selectEditor } from '../../../stores/settings';
+import { DEFAULT_EDITOR, useSettingsStore, selectEditor } from '../../../stores/settings';
 import { SettingGroup } from '../components/SettingGroup';
 import { SettingNumber } from '../components/SettingNumber';
 import { SettingSelect } from '../components/SettingSelect';
@@ -17,6 +17,7 @@ const FONT_SIZE_OPTIONS = [12, 13, 14, 15, 16, 18, 20, 22, 24].map(size => ({
 }));
 
 const FONT_FAMILY_OPTIONS = [
+  { value: DEFAULT_EDITOR.fontFamily, label: 'Atkinson Hyperlegible Mono' },
   {
     value: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
     label: 'System Mono',

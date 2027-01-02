@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { setHostThemeActive, themeRegistryStore } from '@dripnex/plugin-api';
 import { useSettingsStore, selectAppearance } from '../stores/settings';
+import { INK_ACCENT, isInkAccent } from '../ui/tokens/palette';
 import {
   persistClearedThemeIfNeeded,
   registerOfficialThemes,
@@ -13,7 +14,7 @@ export function applyHostTheme(id: string | null): boolean {
   const { settings, updateAppearance } = useSettingsStore.getState();
   if (id === null) {
     themeRegistryStore.getState().setActive(null);
-    updateAppearance({ activeThemeId: null });
+    updateAppearance({ activeThemeId: null, accentColor: INK_ACCENT });
     return true;
   }
   const theme = themeRegistryStore.getState().themes.find(t => t.id === id);
@@ -60,7 +61,7 @@ export function useOfficialThemes(): void {
     if (result !== 'activated') return;
     const palette = themeRegistryStore.getState().getActiveTheme();
     const paletteAccent = palette?.tokens['--accent'];
-    if (paletteAccent && appearance?.accentColor === '#5eead4') {
+    if (paletteAccent && appearance && isInkAccent(appearance.accentColor)) {
       useSettingsStore.getState().updateAppearance({ accentColor: paletteAccent });
     }
   }, [appearance?.activeThemeId, registeredThemeCount]);

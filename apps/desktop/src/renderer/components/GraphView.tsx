@@ -312,7 +312,7 @@ export function GraphView({ selectedNoteId, onOpenNote, onAskNote, onClose }: Gr
       if (inferredEdge) ctx.setLineDash([4 / globalScale, 4 / globalScale]);
       ctx.strokeStyle = hot
         ? inferredEdge
-          ? token('--accent', '#5eead4')
+          ? token('--accent', '#ecf0ef')
           : token('--text-muted', 'rgba(255,255,255,0.5)')
         : token('--border-strong', 'rgba(255,255,255,0.12)');
       ctx.globalAlpha = muted ? 0.12 : hot ? 0.85 : inferredEdge ? 0.35 : 0.4;
@@ -326,7 +326,7 @@ export function GraphView({ selectedNoteId, onOpenNote, onAskNote, onClose }: Gr
         ctx.globalAlpha = 0.8;
         ctx.font = `500 ${9 / globalScale}px ${token('--font-sans', 'sans-serif')}`;
         ctx.fillStyle = inferredEdge
-          ? token('--accent', '#5eead4')
+          ? token('--accent', '#ecf0ef')
           : token('--text-muted', 'rgba(255,255,255,0.5)');
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';

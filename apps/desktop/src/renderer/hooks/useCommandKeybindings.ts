@@ -1,23 +1,7 @@
 import { useEffect } from 'react';
-import type { KeyModifier, KeyBinding } from '@dripnex/command-registry';
-import { allowsAppCommandInForm, resolveCommandContext } from '../utils/commandContext';
+import { allowsAppCommandInForm, ownsEscape, resolveCommandContext } from '../utils/commandContext';
+import { eventToKeybinding, findCommandForKey } from '../utils/commandKeys';
 import { registry, getEditorView } from './useCommandRegistry';
-
-/**
- * Convert a KeyboardEvent to a KeyBinding for matching.
- */
-function eventToKeybinding(e: KeyboardEvent): KeyBinding | null {
-  const modifiers: KeyModifier[] = [];
-
-  if (e.metaKey || e.ctrlKey) modifiers.push('Mod');
-  if (e.shiftKey) modifiers.push('Shift');
-  if (e.altKey) modifiers.push('Alt');
-
-  // Ignore pure modifier key presses
-  if (['Meta', 'Control', 'Shift', 'Alt'].includes(e.key)) return null;
-
-  return { key: e.key.toLowerCase(), modifiers };
-}
 
 /**
  * Check if the event target is a form input (text field, textarea, select).
@@ -50,6 +34,7 @@ export function useCommandKeybindings(options?: UseCommandKeybindingsOptions): v
     const handleKeyDown = (e: KeyboardEvent) => {
       // Handle Escape separately (cascading behavior)
       if (e.key === 'Escape') {
+        if (ownsEscape(e.target)) return;
         options?.onEscape?.();
         return;
       }
@@ -59,8 +44,7 @@ export function useCommandKeybindings(options?: UseCommandKeybindingsOptions): v
       if (!kb) return;
       if (kb.modifiers.length === 0 && context !== 'note-list') return;
 
-      // Try context-specific command first
-      let command = registry.findByKeybinding(kb, context);
+      let command = findCommandForKey(registry, kb, context);
 
       // If in editor context and command is editor-specific, check view exists
       if (command?.context === 'editor') {

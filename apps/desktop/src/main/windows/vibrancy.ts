@@ -17,7 +17,7 @@ const FROSTED = new WeakMap<BrowserWindow, boolean>();
 const WIRED = new WeakSet<BrowserWindow>();
 
 const CLEAR = '#00000000';
-const OPAQUE = '#0a0b0d';
+const OPAQUE = '#1b2023';
 
 /** Last value from `window:setFrosted`. New windows start from this. */
 let lastFrosted = true;

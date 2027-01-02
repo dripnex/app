@@ -1,17 +1,22 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import { Ellipsis, Palette, Pencil, Trash2 } from 'lucide';
+import { useStore } from 'zustand';
+import { pluginContextMenuStore } from '@dripnex/plugin-api';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTags, noteKeys } from '../../hooks/useNotes';
 import { useTagColorsStore } from '../../stores/tagColorsStore';
+import { dispatchCommand } from '../../hooks/useCommandRegistry';
+import { Icon } from '../../ui/icons/Icon';
 import { ColorPickerModal, type ColorPickerAnchor } from '../ColorPicker';
-import { TagsContextMenu } from './TagsContextMenu';
+import {
+  ActionMenu,
+  ActionMenuItem,
+  ActionMenuSeparator,
+  isContextMenuKey,
+  pointBelow,
+  type MenuPoint,
+} from './ActionMenu';
 import { sc } from './sc';
-
-/** Context menu state */
-interface ContextMenuState {
-  tag: string;
-  x: number;
-  y: number;
-}
 
 /**
  * NOTE: Tag Persistence Model
@@ -45,8 +50,15 @@ export function TagsList({ selectedTag, onSelectTag, counts, filterQuery = '' }:
     anchor: ColorPickerAnchor;
   } | null>(null);
 
-  // Context menu state
-  const [contextMenu, setContextMenu] = useState<ContextMenuState | null>(null);
+  // The tag stays set while the menu closes, so its items don't change on the way out.
+  const [menuTag, setMenuTag] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuPoint, setMenuPoint] = useState<MenuPoint>({ x: 0, y: 0 });
+  const [renaming, setRenaming] = useState<{ tag: string; value: string } | null>(null);
+  const rowRefs = useRef(new Map<string, HTMLButtonElement>());
+  const pluginItems = useStore(pluginContextMenuStore, state => state.items).filter(
+    item => item.target === 'tag-item'
+  );
 
   const handleTagClick = (tag: string) => {
     // Toggle: if same tag clicked, clear filter; otherwise set filter
@@ -79,12 +91,12 @@ export function TagsList({ selectedTag, onSelectTag, counts, filterQuery = '' }:
     [setColor]
   );
 
-  const handleContextMenu = useCallback((e: React.MouseEvent, tag: string) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setContextMenu({ tag, x: e.clientX, y: e.clientY });
+  const openMenu = (tag: string, point: MenuPoint) => {
+    setMenuTag(tag);
+    setMenuPoint(point);
+    setMenuOpen(true);
     setColorPicker(null);
-  }, []);
+  };
 
   const handleDeleteTag = useCallback(
     async (tag: string) => {
@@ -123,6 +135,13 @@ export function TagsList({ selectedTag, onSelectTag, counts, filterQuery = '' }:
     [selectedTag, onSelectTag, queryClient]
   );
 
+  const submitRename = () => {
+    if (!renaming) return;
+    const next = renaming.value.trim().toLowerCase().replace(/^#/, '');
+    setRenaming(null);
+    if (next && next !== renaming.tag) void handleRenameTag(renaming.tag, next);
+  };
+
   const visibleTags = tags.filter(tag => {
     if (filterQuery && !tag.toLowerCase().includes(filterQuery.toLowerCase())) return false;
     if (counts && (counts[tag] ?? 0) === 0) return false;
@@ -148,29 +167,63 @@ export function TagsList({ selectedTag, onSelectTag, counts, filterQuery = '' }:
 
   return (
     <>
-      <ul className={sc('tags-list')} role="listbox" aria-label="Tags">
+      <ul className={sc('tags-list')} aria-label="Tags">
         {visibleTags.map(tag => {
           const color = getColor(tag);
           const count = counts?.[tag];
 
+          if (renaming?.tag === tag) {
+            return (
+              <li key={tag} className={sc('sidebar-row')}>
+                <input
+                  type="text"
+                  className={sc('notebook-item-edit-input')}
+                  aria-label={`Rename ${tag}`}
+                  value={renaming.value}
+                  autoFocus
+                  onFocus={event => event.currentTarget.select()}
+                  onChange={event => setRenaming({ tag, value: event.target.value })}
+                  onKeyDown={event => {
+                    if (event.key === 'Enter') submitRename();
+                    else if (event.key === 'Escape') setRenaming(null);
+                  }}
+                  onBlur={submitRename}
+                />
+              </li>
+            );
+          }
+
           return (
             <li
               key={tag}
-              role="option"
-              aria-selected={tag === selectedTag}
-              className={sc('tags-list-item-container')}
-              onContextMenu={e => handleContextMenu(e, tag)}
+              className={sc('tags-list-item-container', menuOpen && menuTag === tag && 'menu-open')}
+              onContextMenu={event => {
+                event.preventDefault();
+                event.stopPropagation();
+                openMenu(tag, { x: event.clientX, y: event.clientY });
+              }}
             >
               <button
+                ref={element => {
+                  if (element) rowRefs.current.set(tag, element);
+                  else rowRefs.current.delete(tag);
+                }}
                 type="button"
-                className={sc('sidebar-row', 'tags-list-item', tag === selectedTag && 'selected')}
+                className={sc('sidebar-row', tag === selectedTag && 'selected')}
                 data-chrome-press=""
+                aria-pressed={tag === selectedTag}
+                aria-haspopup="menu"
                 onClick={() => handleTagClick(tag)}
+                onKeyDown={event => {
+                  if (!isContextMenuKey(event)) return;
+                  event.preventDefault();
+                  openMenu(tag, pointBelow(event.currentTarget));
+                }}
               >
                 <span
                   className={sc('tags-list-item-color-btn')}
                   onClick={e => handleColorDotClick(e, tag)}
-                  aria-label={color ? `Change color for ${tag}` : `Set color for ${tag}`}
+                  title={color ? 'Change color' : 'Set color'}
                 >
                   <span
                     className={sc('tags-list-item-dot', !color && 'tags-list-item-dot-empty')}
@@ -184,12 +237,23 @@ export function TagsList({ selectedTag, onSelectTag, counts, filterQuery = '' }:
                   </span>
                 )}
               </button>
+              <span className={sc('row-actions')}>
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  className={sc('row-action')}
+                  aria-label={`Actions for ${tag}`}
+                  title="More actions"
+                  onClick={event => openMenu(tag, pointBelow(event.currentTarget))}
+                >
+                  <Icon icon={Ellipsis} size={14} aria-hidden="true" />
+                </button>
+              </span>
             </li>
           );
         })}
       </ul>
 
-      {/* Context menu component */}
       {colorPicker ? (
         <ColorPickerModal
           title={`Color · ${colorPicker.tag}`}
@@ -201,17 +265,42 @@ export function TagsList({ selectedTag, onSelectTag, counts, filterQuery = '' }:
         />
       ) : null}
 
-      {contextMenu && (
-        <TagsContextMenu
-          tag={contextMenu.tag}
-          position={{ x: contextMenu.x, y: contextMenu.y }}
-          currentColor={getColor(contextMenu.tag)}
-          onClose={() => setContextMenu(null)}
-          onColorSelect={handleColorSelect}
-          onDelete={handleDeleteTag}
-          onRename={handleRenameTag}
-        />
-      )}
+      <ActionMenu
+        label={`Actions for ${menuTag}`}
+        open={menuOpen}
+        point={menuPoint}
+        onClose={() => setMenuOpen(false)}
+        getReturnFocus={() => rowRefs.current.get(menuTag) ?? null}
+      >
+        <ActionMenuItem
+          icon={Pencil}
+          onSelect={() => setRenaming({ tag: menuTag, value: menuTag })}
+        >
+          Rename
+        </ActionMenuItem>
+        <ActionMenuItem
+          icon={Palette}
+          onSelect={() => {
+            const rect = rowRefs.current.get(menuTag)?.getBoundingClientRect();
+            if (rect) setColorPicker({ tag: menuTag, anchor: rect });
+          }}
+        >
+          Set color
+        </ActionMenuItem>
+        {pluginItems.length > 0 ? <ActionMenuSeparator /> : null}
+        {pluginItems.map(item => (
+          <ActionMenuItem
+            key={item.commandId}
+            onSelect={() => void dispatchCommand(item.commandId, { tag: menuTag })}
+          >
+            {item.label}
+          </ActionMenuItem>
+        ))}
+        <ActionMenuSeparator />
+        <ActionMenuItem icon={Trash2} danger onSelect={() => void handleDeleteTag(menuTag)}>
+          Delete tag
+        </ActionMenuItem>
+      </ActionMenu>
     </>
   );
 }

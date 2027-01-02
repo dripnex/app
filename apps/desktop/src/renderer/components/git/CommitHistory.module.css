@@ -155,7 +155,7 @@
 .error button {
   padding: 8px 16px;
   background: var(--accent);
-  color: var(--bg-base);
+  color: var(--text-on-accent);
   border: none;
   border-radius: 6px;
   cursor: pointer;

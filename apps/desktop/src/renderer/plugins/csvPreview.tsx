@@ -5,11 +5,15 @@ export function csvFencePlan(
   from: number,
   to: number,
   selected: string,
-  language: 'csv' | 'tsv' = 'csv'
+  language: 'csv' | 'tsv',
+  content: string
 ): { from: number; to: number; text: string; cursor: number } {
   const body = selected.replace(/\s+$/, '');
-  const open = `\`\`\`${language}\n`;
-  const text = `${open}${body}\n\`\`\``;
+  // A fence only counts on its own lines. Keep the text around it out of it.
+  const before = from > 0 && content[from - 1] !== '\n' ? '\n' : '';
+  const after = to < content.length && content[to] !== '\n' ? '\n' : '';
+  const open = `${before}\`\`\`${language}\n`;
+  const text = `${open}${body}\n\`\`\`${after}`;
   return { from, to, text, cursor: open.length + body.length };
 }
 
@@ -139,8 +143,8 @@ export const csvPreviewPlugin: PluginManifest = {
   activate(context) {
     const insert = (language: 'csv' | 'tsv') => {
       const { from, to } = context.editor.getSelection();
-      const selected = context.editor.getContent().slice(from, to);
-      const plan = csvFencePlan(from, to, selected, language);
+      const content = context.editor.getContent();
+      const plan = csvFencePlan(from, to, content.slice(from, to), language, content);
       context.editor.replaceRange(plan.from, plan.to, plan.text);
       context.editor.setSelection(plan.from + plan.cursor);
       context.editor.focus();

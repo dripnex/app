@@ -24,7 +24,7 @@ export function createEditorTheme(fontSize: number, fontFamily: string, lineHeig
       height: '100%',
     },
     '.cm-content': {
-      fontFamily: fontFamily || "'JetBrains Mono', 'SF Mono', 'Fira Code', monospace",
+      fontFamily: fontFamily || 'var(--font-mono)',
       padding: '12px',
       lineHeight: String(lineHeight),
       caretColor: 'var(--cm-cursor)',
@@ -98,7 +98,7 @@ export function createEditorTheme(fontSize: number, fontFamily: string, lineHeig
       overflow: 'hidden',
     },
     '.cm-tooltip-autocomplete > ul': {
-      fontFamily: "'Inter', -apple-system, sans-serif",
+      fontFamily: 'var(--font-sans)',
       fontSize: '13px',
       maxHeight: '300px',
     },
@@ -125,7 +125,7 @@ export function createEditorTheme(fontSize: number, fontFamily: string, lineHeig
       borderRadius: '6px',
       padding: '4px 8px',
       fontSize: '12px',
-      fontFamily: "'Inter', -apple-system, sans-serif",
+      fontFamily: 'var(--font-sans)',
       maxWidth: '360px',
       overflow: 'hidden',
       textOverflow: 'ellipsis',
@@ -138,7 +138,7 @@ export function createEditorTheme(fontSize: number, fontFamily: string, lineHeig
       padding: '2px 8px',
       fontSize: '11px',
       lineHeight: '1.4',
-      fontFamily: "'Inter', -apple-system, sans-serif",
+      fontFamily: 'var(--font-sans)',
       color: 'var(--text-secondary)',
       backgroundColor: 'var(--bg-elevated)',
       border: '1px solid var(--border)',
@@ -195,7 +195,7 @@ export const markdownHighlighting = HighlightStyle.define([
   // Code
   {
     tag: tags.monospace,
-    fontFamily: "'JetBrains Mono', monospace",
+    fontFamily: 'var(--font-mono)',
     backgroundColor: 'var(--cm-code-bg)',
     padding: '2px 4px',
     borderRadius: '3px',

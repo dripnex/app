@@ -215,7 +215,7 @@
   padding: 0 4px;
   border-radius: 8px;
   background: var(--accent);
-  color: white;
+  color: var(--text-on-accent);
   font-size: 10px;
   font-weight: 600;
   display: flex;
@@ -256,8 +256,6 @@
 .note-editor-status-bar:empty {
   display: none;
 }
-
-
 
 /* Split pane wrappers */
 .split-pane {
@@ -377,7 +375,6 @@
   display: none;
 }
 
-
 /* Save indicator in toolbar row */
 .save-indicator {
   font-size: 12px;
@@ -398,8 +395,7 @@
   opacity: 0.7;
 }
 
-
-:global(:root[data-overlay-open="true"]) .note-editor-toolbar-end {
+:global(:root[data-overlay-open='true']) .note-editor-toolbar-end {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   background: var(--glass-bg-fallback);

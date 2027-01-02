@@ -9,6 +9,7 @@ import { finishThemePackInstall } from '../../../themes/finishThemePackInstall';
 import { syncInstalledPluginThemes, themePickerIds } from '../../../themes/officialThemes';
 import { SettingsPage } from '../components/SettingsPage';
 import { Button, toast } from '../../../ui/primitives';
+import { INK_ACCENT } from '../../../ui/tokens/palette';
 import {
   COMMUNITY_CATALOG,
   availableThemePalettes,
@@ -37,7 +38,7 @@ export function ThemesSection() {
   );
 
   const theme = appearance.theme || 'dark';
-  const accentColor = appearance.accentColor || '#5eead4';
+  const accentColor = appearance.accentColor || INK_ACCENT;
 
   const [catalog, setCatalog] = useState(() => mergeFallbackCatalog([], COMMUNITY_CATALOG));
   const [catalogError, setCatalogError] = useState(false);
@@ -88,7 +89,7 @@ export function ThemesSection() {
         themeRegistryStore.getState().setActive(null);
         updateAppearance({
           activeThemeId: null,
-          accentColor: theme === 'light' ? '#0d8a80' : '#5eead4',
+          accentColor: INK_ACCENT,
         });
         return;
       }
@@ -99,7 +100,7 @@ export function ThemesSection() {
         accentColor: themeDef.tokens['--accent'] ?? accentColor,
       });
     },
-    [accentColor, theme, updateAppearance]
+    [accentColor, updateAppearance]
   );
 
   const installFail = useCallback((name: string) => {
@@ -158,18 +159,16 @@ export function ThemesSection() {
                 <PaletteCard
                   key="default"
                   name="Default"
-                  description={theme === 'light' ? 'Cool paper' : 'Quiet dark'}
+                  description={theme === 'light' ? 'Ink on paper' : 'Ink on slate'}
                   active={!activeThemeId}
                   tokens={{
-                    '--bg-base': theme === 'light' ? '#f3f2ee' : '#0a0b0d',
-                    '--bg-surface': theme === 'light' ? '#e7e5df' : '#16171a',
-                    '--bg-elevated': theme === 'light' ? '#fffcf7' : '#1e2024',
-                    '--text-primary': theme === 'light' ? '#3a3834' : '#f4f4f5',
-                    '--text-muted':
-                      theme === 'light' ? 'rgba(58,56,52,0.5)' : 'rgba(255,255,255,0.35)',
-                    '--accent': accentColor,
-                    '--border':
-                      theme === 'light' ? 'rgba(22,21,19,0.12)' : 'rgba(255,255,255,0.08)',
+                    '--bg-base': theme === 'light' ? '#e9edec' : '#22282b',
+                    '--bg-surface': theme === 'light' ? '#dde3e3' : '#1b2023',
+                    '--bg-elevated': theme === 'light' ? '#ffffff' : '#2b3235',
+                    '--text-primary': theme === 'light' ? '#20272a' : '#ecf0ef',
+                    '--text-muted': theme === 'light' ? '#556064' : '#a3afb2',
+                    '--accent': theme === 'light' ? '#20272a' : '#ecf0ef',
+                    '--border': theme === 'light' ? '#c3cccc' : '#434d51',
                   }}
                   onClick={() => handlePalette(null)}
                 />

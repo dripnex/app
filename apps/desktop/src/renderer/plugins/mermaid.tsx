@@ -13,7 +13,7 @@ import type { CodeBlockRendererProps } from '@dripnex/plugin-api';
 let styleInjected = false;
 let styleElement: HTMLStyleElement | null = null;
 let mermaidReady: Promise<typeof import('mermaid')> | null = null;
-let lastTheme: 'default' | 'dark' | null = null;
+let lastTheme: string | null = null;
 let renderSeq = 0;
 
 function injectMermaidStyles() {
@@ -145,10 +145,34 @@ function injectMermaidStyles() {
   document.head.appendChild(style);
 }
 
-function schemeTheme(): 'default' | 'dark' {
-  return document.documentElement.getAttribute('data-color-scheme') === 'light'
-    ? 'default'
-    : 'dark';
+/** Mermaid does its own color math, so it needs plain hex instead of CSS variables. */
+function tokenHex(name: string): string {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 1;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return '#808080';
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  ctx.fillRect(0, 0, 1, 1);
+  const [r = 0, g = 0, b = 0] = ctx.getImageData(0, 0, 1, 1).data;
+  return `#${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('')}`;
+}
+
+function diagramColors() {
+  const text = tokenHex('--text-primary');
+  const line = tokenHex('--text-secondary');
+  const sheet = tokenHex('--bg-elevated');
+  const panel = tokenHex('--bg-inset');
+  return {
+    darkMode: document.documentElement.getAttribute('data-color-scheme') !== 'light',
+    background: panel,
+    primaryColor: sheet,
+    primaryTextColor: text,
+    primaryBorderColor: line,
+    secondaryColor: panel,
+    tertiaryColor: panel,
+    lineColor: line,
+    textColor: text,
+  };
 }
 
 async function getMermaid() {
@@ -159,13 +183,15 @@ async function getMermaid() {
     });
   }
   const mod = await mermaidReady;
-  const theme = schemeTheme();
+  const themeVariables = diagramColors();
+  const theme = JSON.stringify(themeVariables);
   if (theme !== lastTheme) {
     mod.default.initialize({
       startOnLoad: false,
       securityLevel: 'strict',
-      theme,
-      fontFamily: 'inherit',
+      theme: 'base',
+      themeVariables,
+      fontFamily: 'var(--font-sans)',
     });
     lastTheme = theme;
   }

@@ -4,7 +4,6 @@ export { SidebarHeader } from './SidebarHeader';
 export { SidebarSection } from './SidebarSection';
 export { SidebarQuickFilters, type QuickFilterType } from './SidebarQuickFilters';
 export { NotebookList } from './NotebookList';
-export { NotebookItem } from './NotebookItem';
 export { NotebookCreateForm } from './NotebookCreateForm';
 export { StatusFilters } from './StatusFilters';
 export { TagsList } from './TagsList';
