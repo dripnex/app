@@ -3,7 +3,7 @@ import { loadWindowState, saveWindowState } from '../services/windowState.js';
 import { loadDevRenderer, rendererDevBase } from '../devRenderer.js';
 import { resolveAppIconPath } from './icons.js';
 import { rendererHtmlPath, rendererWebPreferences } from './paths.js';
-import { flushPendingAuthToken } from './authDeepLink.js';
+import { setDeepLinkWindow } from './authDeepLink.js';
 import { frostedWindowOptions, wireFrosted } from './vibrancy.js';
 
 export function createMainWindow(): BrowserWindow {
@@ -25,6 +25,7 @@ export function createMainWindow(): BrowserWindow {
   });
 
   wireFrosted(mainWindow);
+  setDeepLinkWindow(mainWindow, createMainWindow);
 
   if (windowState.isMaximized) {
     mainWindow.maximize();
@@ -68,10 +69,6 @@ export function createMainWindow(): BrowserWindow {
       return;
     }
     if (!rendererDevBase()) mainWindow.show();
-  });
-
-  mainWindow.webContents.on('did-finish-load', () => {
-    flushPendingAuthToken(mainWindow);
   });
 
   const devBase = rendererDevBase();

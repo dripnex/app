@@ -132,7 +132,8 @@ export function useWorkspaceNotebookIds(): string[] | undefined {
   }, [workspaceRootId, tree]);
 }
 
-export function useFilteredNotes(): NoteWithExcerpt[] {
+/** The current list, and whether its first read is still running. */
+export function useFilteredNotesQuery(): { notes: NoteWithExcerpt[]; isPending: boolean } {
   const navigation = useNavigation();
   const statusFilter = useStatusFilter();
   const tagFilter = useTagFilter();
@@ -173,9 +174,13 @@ export function useFilteredNotes(): NoteWithExcerpt[] {
       descendantNotebookIds,
     ]
   );
-  const { data: notes } = useNotes(options);
+  const { data, isPending } = useNotes(options);
+  const notes = useMemo(() => (data ?? []).map(withExcerpt), [data]);
+  return { notes, isPending };
+}
 
-  return useMemo(() => (notes ?? []).map(withExcerpt), [notes]);
+export function useFilteredNotes(): NoteWithExcerpt[] {
+  return useFilteredNotesQuery().notes;
 }
 
 /**

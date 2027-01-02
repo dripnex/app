@@ -1,14 +1,21 @@
 /**
- * Magic Link Authentication Flow
+ * Sign-in, over the whole Settings window.
  *
- * Multi-step dialog for passwordless authentication via email magic link.
+ * There is no password and no separate sign-up: one emailed link does both.
+ * The link comes back to this window, which then closes the screen by itself.
  */
 
-import { useState, useCallback, useEffect, useRef, FormEvent } from 'react';
-import { createPortal } from 'react-dom';
-import { Mail, CheckCircle, AlertCircle, X, RefreshCw } from 'lucide';
-import { Icon } from '../../ui/icons/Icon';
-import { useAuthStore, selectIsAuthenticated, selectError } from '../../stores/authStore';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Dialog } from '@base-ui/react/dialog';
+import { Button, Input } from '../../ui/primitives';
+import {
+  useAuthStore,
+  selectError,
+  selectIsAuthenticated,
+  selectIsLoading,
+} from '../../stores/authStore';
+import logo from '../../assets/logo.png';
+import { SyncDemo } from './SyncDemo';
 import styles from './MagicLinkFlow.module.css';
 
 export interface MagicLinkFlowProps {
@@ -16,240 +23,174 @@ export interface MagicLinkFlowProps {
   onCancel: () => void;
 }
 
-type Step = 'email' | 'sent' | 'verifying' | 'success' | 'error';
+const RESEND_SECONDS = 60;
 
 export function MagicLinkFlow({ onSuccess, onCancel }: MagicLinkFlowProps) {
   const requestMagicLink = useAuthStore(state => state.requestMagicLink);
+  const clearError = useAuthStore(state => state.clearError);
   const isAuthenticated = useAuthStore(selectIsAuthenticated);
-  const authError = useAuthStore(selectError);
-  const [step, setStep] = useState<Step>('email');
+  const storeLoading = useAuthStore(selectIsLoading);
+  const error = useAuthStore(selectError);
+
   const [email, setEmail] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [resendCooldown, setResendCooldown] = useState(0);
-  const [isResending, setIsResending] = useState(false);
-  const cooldownRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  /** Whether the last error came from asking for a link, not from opening one. */
+  const [requestFailed, setRequestFailed] = useState(false);
+  const [wait, setWait] = useState(0);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
 
-  // Watch for auth success (deep link verified in background)
+  // An error from before this screen opened is not about this attempt.
+  useEffect(() => clearError(), [clearError]);
+
   useEffect(() => {
-    if (isAuthenticated && step === 'sent') {
-      setStep('success');
-      onSuccess();
-    }
-  }, [isAuthenticated, step, onSuccess]);
+    if (isAuthenticated) onSuccess();
+  }, [isAuthenticated, onSuccess]);
 
-  // Watch for verification errors from the deep link path
   useEffect(() => {
-    if (authError && step === 'sent') {
-      setError(authError);
-    }
-  }, [authError, step]);
+    if (wait <= 0) return;
+    const timer = setTimeout(() => setWait(wait - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [wait]);
 
-  const handleSubmitEmail = useCallback(
-    async (e: FormEvent) => {
-      e.preventDefault();
-      setError(null);
-      setIsLoading(true);
+  const linkFailed = sent && !sending && !requestFailed && error !== null;
+  const signingIn = sent && !sending && storeLoading;
 
-      try {
-        await requestMagicLink(email);
-        setStep('sent');
-      } catch (_err) {
-        // Error message is already set in authStore with improved messaging
-        setStep('error');
-      } finally {
-        setIsLoading(false);
-      }
-    },
-    [email, requestMagicLink]
-  );
-
-  const handleCancel = useCallback(() => {
-    onCancel();
-  }, [onCancel]);
-
-  const handleRetry = useCallback(() => {
-    setStep('email');
-    setError(null);
-    setResendCooldown(0);
-    if (cooldownRef.current) {
-      clearInterval(cooldownRef.current);
-      cooldownRef.current = null;
-    }
-  }, []);
-
-  const startCooldown = useCallback(() => {
-    setResendCooldown(60);
-    if (cooldownRef.current) clearInterval(cooldownRef.current);
-    cooldownRef.current = setInterval(() => {
-      setResendCooldown(prev => {
-        if (prev <= 1) {
-          if (cooldownRef.current) clearInterval(cooldownRef.current);
-          cooldownRef.current = null;
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-  }, []);
-
-  // Start cooldown when entering "sent" step
+  // The form is gone once the link is sent, so move focus to what replaced it.
   useEffect(() => {
-    if (step === 'sent') {
-      startCooldown();
-    }
-    return () => {
-      if (cooldownRef.current) {
-        clearInterval(cooldownRef.current);
-        cooldownRef.current = null;
-      }
-    };
-  }, [step, startCooldown]);
+    if (sent) headingRef.current?.focus();
+    else emailRef.current?.focus();
+  }, [sent, linkFailed]);
 
-  const handleResend = useCallback(async () => {
-    if (resendCooldown > 0 || isResending) return;
-    setIsResending(true);
-    setError(null);
+  const send = useCallback(async () => {
+    setSending(true);
+    setRequestFailed(false);
     try {
-      await requestMagicLink(email);
-      startCooldown();
+      await requestMagicLink(email.trim());
+      setSent(true);
+      setWait(RESEND_SECONDS);
     } catch {
-      setError('Failed to resend magic link. Please try again.');
+      // The store already holds a message written for people.
+      setRequestFailed(true);
     } finally {
-      setIsResending(false);
+      setSending(false);
     }
-  }, [email, requestMagicLink, resendCooldown, isResending, startCooldown]);
+  }, [email, requestMagicLink]);
 
-  return createPortal(
-    <div className={styles.overlay} onClick={handleCancel} data-auth-gate="magic-link">
-      <div className={styles.dialog} onClick={e => e.stopPropagation()}>
-        <button type="button" className={styles.closeButton} onClick={handleCancel}>
-          <Icon icon={X} size={20} />
-        </button>
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void send();
+  };
 
-        <div className={styles.content}>
-          {/* Step 1: Enter Email */}
-          {step === 'email' && (
-            <>
-              <div className={styles.header}>
-                <Icon icon={Mail} size={32} className={styles.icon} />
-                <h2 className={styles.title}>Sign in to Dripnex</h2>
-                <p className={styles.description}>
-                  Enter your email to receive a magic link for secure, passwordless sign-in.
-                </p>
-              </div>
+  const startOver = () => {
+    clearError();
+    setRequestFailed(false);
+    setSent(false);
+  };
 
-              <form onSubmit={handleSubmitEmail} className={styles.form}>
+  const cancel = () => {
+    clearError();
+    onCancel();
+  };
+
+  const requestError =
+    requestFailed && error ? (
+      <p id="settings-auth-error" className={styles.error} role="alert">
+        {error}
+      </p>
+    ) : null;
+
+  return (
+    <Dialog.Root open onOpenChange={open => !open && cancel()}>
+      <Dialog.Portal>
+        <Dialog.Popup className={styles.screen} data-auth-gate="magic-link" initialFocus={emailRef}>
+          <div className={styles.dragStrip} />
+          <div className={styles.form}>
+            <img src={logo} alt="" width={40} height={40} className={styles.logo} />
+
+            {!sent ? (
+              <form onSubmit={submit} className={styles.step}>
+                <Dialog.Title className={styles.title}>Sync your notes</Dialog.Title>
+                <Dialog.Description className={styles.description}>
+                  We’ll email you a link. If you’re new, the same link creates your account.
+                </Dialog.Description>
                 <label className={styles.label} htmlFor="settings-auth-email">
                   Email
                 </label>
-                <input
+                <Input
+                  ref={emailRef}
                   id="settings-auth-email"
-                  type="email"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
-                  placeholder="your@email.com"
                   className={styles.input}
-                  autoFocus
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
                   required
+                  readOnly={sending}
+                  value={email}
+                  invalid={requestError !== null}
+                  aria-describedby={requestError ? 'settings-auth-error' : undefined}
+                  onChange={event => setEmail(event.target.value)}
                 />
-
-                <button
-                  type="submit"
-                  className={styles.primaryButton}
-                  disabled={isLoading || !email}
-                >
-                  {isLoading ? 'Sending...' : 'Send Magic Link'}
-                </button>
+                {requestError}
+                <Button type="submit" variant="primary" className={styles.wide} loading={sending}>
+                  {sending ? 'Sending…' : 'Email me a link'}
+                </Button>
               </form>
-            </>
-          )}
-
-          {/* Step 2: Email Sent */}
-          {step === 'sent' && (
-            <>
-              <div className={styles.header}>
-                <Icon icon={CheckCircle} size={32} className={styles.successIcon} />
-                <h2 className={styles.title}>Check your email</h2>
-                <p className={styles.description}>
-                  We sent a magic link to <strong>{email}</strong>. Click the link in the email to
-                  sign in. This window will update automatically.
-                </p>
-              </div>
-
-              {error && <p className={styles.errorText}>{error}</p>}
-
-              <div className={styles.actions}>
-                <button
-                  type="button"
-                  className={styles.primaryButton}
-                  onClick={handleResend}
-                  disabled={resendCooldown > 0 || isResending}
+            ) : (
+              <div className={styles.step}>
+                <Dialog.Title ref={headingRef} tabIndex={-1} className={styles.title}>
+                  {signingIn
+                    ? 'Signing you in…'
+                    : linkFailed
+                      ? 'That link didn’t work'
+                      : 'Open the link on this computer'}
+                </Dialog.Title>
+                <Dialog.Description className={styles.description}>
+                  {linkFailed ? (
+                    <>{error} Your notes are still on this computer.</>
+                  ) : (
+                    <>
+                      We sent it to <strong>{email.trim()}</strong>. This window continues by
+                      itself.
+                    </>
+                  )}
+                </Dialog.Description>
+                {requestError}
+                <Button
+                  variant={linkFailed ? 'primary' : 'secondary'}
+                  className={styles.wide}
+                  loading={sending}
+                  disabled={signingIn || (wait > 0 && !linkFailed)}
+                  onClick={() => void send()}
                 >
-                  <span className={styles.resendContent}>
-                    <Icon
-                      icon={RefreshCw}
-                      size={16}
-                      className={isResending ? styles.spinnerInline : ''}
-                    />
-                    {isResending
-                      ? 'Resending...'
-                      : resendCooldown > 0
-                        ? `Resend in ${resendCooldown}s`
-                        : 'Resend magic link'}
-                  </span>
-                </button>
-                <button type="button" className={styles.secondaryButton} onClick={handleRetry}>
-                  Use different email
-                </button>
+                  {linkFailed
+                    ? 'Send a new link'
+                    : wait > 0
+                      ? `Send it again in ${wait}s`
+                      : 'Send it again'}
+                </Button>
+                <Button
+                  variant="ghost"
+                  className={styles.wide}
+                  disabled={sending}
+                  onClick={startOver}
+                >
+                  Use a different email
+                </Button>
               </div>
-            </>
-          )}
+            )}
 
-          {/* Step 3: Verifying */}
-          {step === 'verifying' && (
-            <>
-              <div className={styles.header}>
-                <div className={styles.spinner} />
-                <h2 className={styles.title}>Verifying...</h2>
-                <p className={styles.description}>Please wait while we verify your magic link.</p>
-              </div>
-            </>
-          )}
+            <button type="button" className={styles.leave} onClick={cancel}>
+              Keep writing without an account
+            </button>
+          </div>
 
-          {/* Step 4: Success */}
-          {step === 'success' && (
-            <>
-              <div className={styles.header}>
-                <Icon icon={CheckCircle} size={32} className={styles.successIcon} />
-                <h2 className={styles.title}>Welcome back!</h2>
-                <p className={styles.description}>You've successfully signed in.</p>
-              </div>
-            </>
-          )}
-
-          {/* Step 5: Error */}
-          {step === 'error' && (
-            <>
-              <div className={styles.header}>
-                <Icon icon={AlertCircle} size={32} className={styles.errorIcon} />
-                <h2 className={styles.title}>Sign in failed</h2>
-                <p className={styles.description}>{error || authError || 'Something went wrong'}</p>
-              </div>
-
-              <div className={styles.actions}>
-                <button type="button" className={styles.primaryButton} onClick={handleRetry}>
-                  Try again
-                </button>
-                <button type="button" className={styles.secondaryButton} onClick={handleCancel}>
-                  Cancel
-                </button>
-              </div>
-            </>
-          )}
-        </div>
-      </div>
-    </div>,
-    document.body
+          <div className={styles.desk}>
+            <SyncDemo />
+          </div>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

@@ -8,6 +8,8 @@ initSentry();
 import './styles/global.css';
 import { UserStyles } from './components/UserStyles';
 import { UserKeymap } from './components/UserKeymap';
+import { BootScreen } from './components/boot/BootScreen';
+import { applySavedAppearance, bootPanes } from './components/boot/bootState';
 
 // Detect which view to render based on query param
 const params = new URLSearchParams(window.location.search);
@@ -20,6 +22,9 @@ const SettingsApp = lazy(() =>
 );
 const QuickCapture = lazy(() =>
   import('./components/QuickCapture').then(m => ({ default: m.QuickCapture }))
+);
+const StartupProblem = lazy(() =>
+  import('./components/boot/StartupProblem').then(m => ({ default: m.StartupProblem }))
 );
 
 // Settings view needs LicenseProvider (used by AccountSection)
@@ -44,32 +49,23 @@ if (!container) {
   throw new Error('Root element not found');
 }
 
-// Simple loading fallback
-const LoadingFallback = () => (
-  <div
-    style={{
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      height: '100vh',
-      backgroundColor: '#1b2023',
-      color: '#888',
-    }}
-  >
-    Loading...
-  </div>
-);
-
 // Render the appropriate view
-const RootComponent =
-  view === 'settings' ? SettingsView : view === 'quick-capture' ? QuickCapture : App;
+const VIEWS: Record<string, React.ComponentType> = {
+  settings: SettingsView,
+  'quick-capture': QuickCapture,
+  'startup-problem': StartupProblem,
+};
+const RootComponent = VIEWS[view] ?? App;
+
+// Set before the first paint, so the window never opens in the wrong color or size.
+applySavedAppearance();
 
 createRoot(container).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <UserStyles />
       <UserKeymap />
-      <Suspense fallback={<LoadingFallback />}>
+      <Suspense fallback={<BootScreen panes={bootPanes(window.location.search)} />}>
         <RootComponent />
       </Suspense>
     </QueryClientProvider>

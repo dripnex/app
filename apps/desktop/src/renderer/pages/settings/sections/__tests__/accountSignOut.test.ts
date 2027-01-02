@@ -21,9 +21,10 @@ describe('Settings → Account Sign Out', () => {
   });
 
   it('main and settings windows listen for auth:signed-out and clear the session', () => {
-    expect(app).toContain('useAuthSessionEvents({ consumeMagicLink: true })');
-    expect(settingsApp).toContain('useAuthSessionEvents()');
+    expect(app).toContain('useAuthSessionEvents({ consumeMagicLink: true, announce: true })');
+    expect(settingsApp).toContain('useAuthSessionEvents({ consumeMagicLink: true,');
     expect(handlers).toContain("broadcastToWindows('auth:signed-out')");
+    expect(handlers).toContain("broadcastToWindows('auth:signed-in', result.user)");
     expect(handlers).toContain('clearTokens()');
     expect(handlers).toContain('localIdentity.clear()');
   });

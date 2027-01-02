@@ -123,7 +123,7 @@ export function AccountSection() {
 
   const handleMagicLinkSuccess = useCallback(() => {
     setShowMagicLinkFlow(false);
-    setMessage('Magic link sent! Check your email.');
+    setMessage('You’re signed in.');
   }, []);
 
   const handleMagicLinkCancel = useCallback(() => {

@@ -165,23 +165,20 @@ on the desk. The margin lists what Dripnex reads from it (title, tasks, tags,
 links); an empty row is a button that writes its mark. Whatever is written
 becomes the first note, whichever way the person leaves.
 
-## AuthGate
+## Sign-in
 
-AuthGate is the first window. Sign in / Sign up tabs, magic-link email.
-No guest skip. See ADR 002.
+Optional, and only for sync (ADR 007). `MagicLinkFlow.tsx` covers the Settings
+window: the form on paper, and beside it a note that stays readable on both
+computers and not on the server between them. One emailed link signs in or
+creates the account. Errors stay next to what caused them and keep the email.
 
-Visual rules:
+## Opening
 
-- Screen fills `--bg-base`. Card is glass + `--radius-xl`.
-- Backdrop may move, but colors come from surface tokens (no blue
-  wash). `prefers-reduced-motion` freezes the mesh.
-- Follows `data-color-scheme` like the rest of the app.
-- Tabs sit on `--bg-inset`; active tab is `--bg-elevated`.
-- Input focus matches the Input primitive (accent border + muted ring).
-- Primary button matches `Button` primary (`--accent` fill).
-
-Whether the mesh stays at all is a Tomás call (brand says no
-gradients). Polish may quiet it; do not remove the gate.
+The first frame has the saved light or dark colors and the saved column widths
+(`components/boot`). The mark appears after 300ms and words after 2s, so a
+normal start shows neither. No spinners. If the app cannot start,
+`StartupProblem.tsx` says what failed and where the notes are. Never claim more
+than is known about the file.
 
 ---
 

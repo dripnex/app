@@ -30,10 +30,11 @@ export function SettingsApp() {
   useOfficialThemes();
   useThemeOverrides();
   useAppearanceSettings();
-  useAuthSessionEvents();
   const [activeSection, setActiveSection] = useState<SettingsSection>(() =>
     sectionFromSearch(window.location.search)
   );
+  // Account shows the result itself.
+  useAuthSessionEvents({ consumeMagicLink: true, announce: activeSection !== 'account' });
 
   const renderSection = () => {
     switch (activeSection) {

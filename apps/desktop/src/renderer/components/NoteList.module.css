@@ -390,6 +390,12 @@
    Loading Skeleton
    ============================================================================ */
 
+@keyframes skeleton-wait {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes skeleton-pulse {
   0%,
   100% {
@@ -401,6 +407,8 @@
 }
 
 .note-list-skeleton {
+  /* Local reads are quick. Show the placeholder only when one is not. */
+  animation: skeleton-wait 120ms ease 250ms both;
   padding: 8px 0;
 }
 

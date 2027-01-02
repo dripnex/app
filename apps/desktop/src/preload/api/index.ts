@@ -79,3 +79,6 @@ export type {
   GitHubAPI,
   GitHubStatus,
 } from './integrations';
+
+export { createStartupApi } from './startup';
+export type { StartupAPI } from './startup';

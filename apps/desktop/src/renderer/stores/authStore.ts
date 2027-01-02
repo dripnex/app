@@ -29,7 +29,8 @@ interface AuthState {
   // Actions
   requestMagicLink: (email: string) => Promise<void>;
   continueLocally: (email: string) => Promise<void>;
-  verifyToken: (token: string) => Promise<void>;
+  /** The user this token signed in, or null if signing out canceled it. */
+  verifyToken: (token: string) => Promise<User | null>;
   logout: () => Promise<void>;
   loadSession: () => Promise<void>;
   clearError: () => void;
@@ -41,6 +42,9 @@ interface AuthState {
 
 /** Bumped on Sign Out so in-flight loadSession / verifyToken / continueLocally cannot restore the shell. */
 let sessionEpoch = 0;
+
+/** Bumped when a session is read or a sign-in lands, so an older read cannot replace it. */
+let sessionRead = 0;
 
 function rendererStorage(): Storage | null {
   try {
@@ -131,20 +135,16 @@ export const useAuthStore = create<AuthState>()(set => ({
     set({ isLoading: true, error: null });
     try {
       const result = await window.dripnex.auth.verifyToken(token);
-      if (epoch !== sessionEpoch) return;
+      if (epoch !== sessionEpoch) return null;
       if (result.success && result.user) {
-        set({
-          user: result.user,
-          isAuthenticated: true,
-          isLoading: false,
-        });
-
+        applySignedIn(result.user);
         await startCloudSyncIfReady();
+        return epoch === sessionEpoch ? result.user : null;
       } else {
         throw new Error(result.error || 'Verification failed');
       }
     } catch (error) {
-      if (epoch !== sessionEpoch) return;
+      if (epoch !== sessionEpoch) return null;
       let errorMessage = 'Failed to verify token';
 
       if (error instanceof Error) {
@@ -198,10 +198,12 @@ export const useAuthStore = create<AuthState>()(set => ({
    */
   loadSession: async () => {
     const epoch = sessionEpoch;
+    const read = ++sessionRead;
+    const isStale = () => epoch !== sessionEpoch || read !== sessionRead;
     set({ isLoading: true, error: null });
     try {
       const session = await window.dripnex.auth.getSession();
-      if (epoch !== sessionEpoch) return;
+      if (isStale()) return;
       if (session) {
         set({
           user: session.user,
@@ -220,7 +222,7 @@ export const useAuthStore = create<AuthState>()(set => ({
         });
       }
     } catch (error) {
-      if (epoch !== sessionEpoch) return;
+      if (isStale()) return;
       set({
         isLoading: false,
         sessionHydrated: true,
@@ -246,6 +248,18 @@ export function applySignedOut(): void {
   useAuthStore.setState({
     user: null,
     isAuthenticated: false,
+    isLoading: false,
+    error: null,
+    sessionHydrated: true,
+  });
+}
+
+/** This or another window finished signing in. The main process already saved the tokens. */
+export function applySignedIn(user: User): void {
+  sessionRead += 1;
+  useAuthStore.setState({
+    user,
+    isAuthenticated: true,
     isLoading: false,
     error: null,
     sessionHydrated: true,
