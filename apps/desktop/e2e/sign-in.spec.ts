@@ -116,6 +116,14 @@ test.describe('sign-in', () => {
     await expect(window.getByText('Signed in as ana@example.com')).toBeVisible();
   });
 
+  test('a bad link is announced when Settings is on another section', async () => {
+    const settings = await openSignIn(app, window);
+    await settings.keyboard.press('Escape');
+    await settings.getByRole('button', { name: 'General', exact: true }).click();
+    await openLink(app, 'old');
+    await expect(settings.getByText(/This link has expired or is invalid/)).toBeVisible();
+  });
+
   test('with only a note window left, the link opens the main window again', async () => {
     // Closing every window would quit the app on Windows and Linux.
     const noteOpened = app.waitForEvent('window');

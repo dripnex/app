@@ -126,6 +126,7 @@ export function MagicLinkFlow({ onSuccess, onCancel }: MagicLinkFlowProps) {
                   autoComplete="email"
                   placeholder="you@example.com"
                   required
+                  readOnly={sending}
                   value={email}
                   invalid={requestError !== null}
                   aria-describedby={requestError ? 'settings-auth-error' : undefined}
@@ -169,7 +170,12 @@ export function MagicLinkFlow({ onSuccess, onCancel }: MagicLinkFlowProps) {
                       ? `Send it again in ${wait}s`
                       : 'Send it again'}
                 </Button>
-                <Button variant="ghost" className={styles.wide} onClick={startOver}>
+                <Button
+                  variant="ghost"
+                  className={styles.wide}
+                  disabled={sending}
+                  onClick={startOver}
+                >
                   Use a different email
                 </Button>
               </div>

@@ -21,9 +21,8 @@ function signedInUser(value: unknown): User | null {
 async function consumeToken(token: string, announce: boolean): Promise<void> {
   const auth = useAuthStore.getState();
   try {
-    await auth.verifyToken(token);
-    const email = useAuthStore.getState().user?.email;
-    if (announce && email) toast.success(`Signed in as ${email}`);
+    const user = await auth.verifyToken(token);
+    if (announce && user) toast.success(`Signed in as ${user.email}`);
   } catch (error) {
     console.error('Deep link auth verification failed:', error);
     if (announce) toast.error(useAuthStore.getState().error ?? 'Could not sign in');

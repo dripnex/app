@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { leftoverAuthKeys } from '../authTokenKeys';
-import { applySignedOut, useAuthStore } from '../authStore';
+import { applySignedIn, applySignedOut, useAuthStore } from '../authStore';
 import { resolveAppShell } from '../../utils/appShell';
 
 function memoryStorage(initial: Record<string, string> = {}): Storage {
@@ -157,6 +157,33 @@ describe('authStore sign-out and magic-link request', () => {
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
     expect(useAuthStore.getState().user).toBeNull();
     expect(signedInShell(false)).toBe('workspace');
+  });
+
+  it('an older session read cannot replace a newer sign-in', async () => {
+    let answer: (session: { user: typeof user }) => void = () => {};
+    auth.getSession.mockReturnValue(new Promise(resolve => (answer = resolve)));
+    const reading = useAuthStore.getState().loadSession();
+
+    const newer = { id: 'u2', email: 'ana@example.com' };
+    applySignedIn(newer);
+    answer({ user });
+    await reading;
+
+    expect(useAuthStore.getState().user).toEqual(newer);
+    expect(useAuthStore.getState().isLoading).toBe(false);
+  });
+
+  it('a canceled link reports nobody, even if someone else signed in meanwhile', async () => {
+    let answer: (result: { success: boolean; error: string }) => void = () => {};
+    auth.verifyToken.mockReturnValue(new Promise(resolve => (answer = resolve)));
+    const verifying = useAuthStore.getState().verifyToken('old-link');
+
+    applySignedOut();
+    applySignedIn({ id: 'u2', email: 'ana@example.com' });
+    answer({ success: false, error: 'Token expired' });
+
+    expect(await verifying).toBeNull();
+    expect(useAuthStore.getState().error).toBeNull();
   });
 
   it('does not restore a session from an in-flight verifyToken after sign-out', async () => {

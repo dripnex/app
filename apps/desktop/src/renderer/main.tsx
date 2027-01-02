@@ -9,7 +9,7 @@ import './styles/global.css';
 import { UserStyles } from './components/UserStyles';
 import { UserKeymap } from './components/UserKeymap';
 import { BootScreen } from './components/boot/BootScreen';
-import { applySavedColorScheme, bootPanes } from './components/boot/bootState';
+import { applySavedAppearance, bootPanes } from './components/boot/bootState';
 
 // Detect which view to render based on query param
 const params = new URLSearchParams(window.location.search);
@@ -57,8 +57,8 @@ const VIEWS: Record<string, React.ComponentType> = {
 };
 const RootComponent = VIEWS[view] ?? App;
 
-// Set before the first paint, so the window never opens in the wrong color.
-applySavedColorScheme();
+// Set before the first paint, so the window never opens in the wrong color or size.
+applySavedAppearance();
 
 createRoot(container).render(
   <React.StrictMode>

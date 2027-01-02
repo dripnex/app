@@ -18,7 +18,7 @@ test('a library that will not open is explained, not hidden', async () => {
   }
 });
 
-test('the first frame already has the saved colors', async () => {
+test('the first frame already has the saved colors and zoom', async () => {
   const { window, cleanup } = await launchApp();
   try {
     await openFirstNote(window);
@@ -26,19 +26,24 @@ test('the first frame already has the saved colors', async () => {
       const key = 'dripnex-settings';
       const saved = JSON.parse(localStorage.getItem(key) ?? '{}');
       saved.state.settings.appearance.theme = 'light';
+      saved.state.settings.appearance.zoomLevel = '1.3';
       localStorage.setItem(key, JSON.stringify(saved));
     });
     // Hold the app's own code back, so only the first frame can answer.
     let release = () => {};
+    let holding = false;
     const held = new Promise<void>(resolve => (release = resolve));
     await window.route(/assets\/App-.*\.js$/, async route => {
+      holding = true;
       await held;
       await route.continue();
     });
     await window.reload({ waitUntil: 'commit' });
     const status = window.getByRole('status').filter({ hasText: 'Opening Dripnex' });
     await expect(status).toBeVisible();
+    await expect.poll(() => holding).toBe(true);
     await expect(window.locator('html')).toHaveAttribute('data-color-scheme', 'light');
+    await expect(window.locator('body')).toHaveCSS('zoom', '1.3');
     release();
     await expect(window.getByRole('option', { name: /Untitled/ })).toBeVisible();
   } finally {

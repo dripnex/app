@@ -20,21 +20,33 @@ function readJson(key: string): unknown {
   }
 }
 
+function savedAppearance(stored: unknown): { theme?: unknown; zoomLevel?: unknown } {
+  const root = stored as { state?: { settings?: { appearance?: object } } } | null;
+  return root?.state?.settings?.appearance ?? {};
+}
+
+/** The app zooms the body, so the first frame has to as well or its columns jump. */
+export function savedZoom(stored: unknown): string {
+  const { zoomLevel } = savedAppearance(stored);
+  return typeof zoomLevel === 'string' && Number(zoomLevel) > 0 ? zoomLevel : '1.0';
+}
+
 export function savedColorScheme(stored: unknown, systemIsDark: boolean): 'light' | 'dark' {
-  const theme = (stored as { state?: { settings?: { appearance?: { theme?: unknown } } } } | null)
-    ?.state?.settings?.appearance?.theme;
+  const { theme } = savedAppearance(stored);
   if (theme === 'light' || theme === 'dark') return theme;
   if (theme === 'system') return systemIsDark ? 'dark' : 'light';
   return 'dark';
 }
 
-export function applySavedColorScheme(): void {
+export function applySavedAppearance(): void {
+  const stored = readJson(SETTINGS_KEY);
   const scheme = savedColorScheme(
-    readJson(SETTINGS_KEY),
+    stored,
     window.matchMedia('(prefers-color-scheme: dark)').matches
   );
   document.documentElement.setAttribute('data-color-scheme', scheme);
   document.documentElement.style.colorScheme = scheme;
+  document.body.style.zoom = savedZoom(stored);
 }
 
 /** Column widths for the main window. Null where the window has no columns. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { panesFrom, savedColorScheme } from '../bootState';
+import { panesFrom, savedColorScheme, savedZoom } from '../bootState';
 import { startupCopy } from '../startupCopy';
 
 const stored = (theme: string) => ({ state: { settings: { appearance: { theme } } } });
@@ -13,6 +13,16 @@ describe('savedColorScheme', () => {
   it('follows the system only when asked to', () => {
     expect(savedColorScheme(stored('system'), false)).toBe('light');
     expect(savedColorScheme(null, false)).toBe('dark');
+  });
+});
+
+describe('savedZoom', () => {
+  const zoom = (zoomLevel: unknown) => ({ state: { settings: { appearance: { zoomLevel } } } });
+
+  it('uses the saved zoom, and 100% when it is missing or broken', () => {
+    expect(savedZoom(zoom('1.3'))).toBe('1.3');
+    expect(savedZoom(zoom('big'))).toBe('1.0');
+    expect(savedZoom(null)).toBe('1.0');
   });
 });
 
