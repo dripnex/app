@@ -115,4 +115,46 @@ test.describe('app launch (smoke)', () => {
       await cleanup();
     }
   });
+
+  test('a shortcut the editor uses itself does not run the app command', async () => {
+    const { window, cleanup } = await launchApp();
+    try {
+      const editor = await openFirstNote(window);
+      await editor.click();
+      await window.keyboard.press('ControlOrMeta+a');
+      await window.keyboard.insertText('same same');
+      await window.keyboard.press('Home');
+      await window.keyboard.press('Shift+End');
+      await window.keyboard.press('ControlOrMeta+d');
+      await window.waitForTimeout(1_000);
+      await expect(window.locator('[data-note-list]').getByRole('option')).toHaveCount(1);
+
+      // The same chord still works where the editor is not focused.
+      await editor.blur();
+      await window.keyboard.press('ControlOrMeta+d');
+      await expect(window.locator('[data-note-list]').getByRole('option')).toHaveCount(2);
+
+      // Find next opens the editor's own search, not the graph.
+      await editor.click();
+      await window.keyboard.press('ControlOrMeta+g');
+      await expect(window.locator('.cm-search input[name="search"]')).toBeFocused();
+    } finally {
+      await cleanup();
+    }
+  });
+
+  test('Settings lists no shortcut for a command this build lacks', async () => {
+    const { app, window, cleanup } = await launchApp();
+    try {
+      await openFirstNote(window);
+      const opened = app.waitForEvent('window');
+      await window.keyboard.press('ControlOrMeta+,');
+      const settings = await opened;
+      await settings.getByRole('button', { name: 'Keybindings' }).click();
+      await expect(settings.getByText('Command Palette').first()).toBeVisible();
+      await expect(settings.getByText('Open Living Board')).toHaveCount(0);
+    } finally {
+      await cleanup();
+    }
+  });
 });

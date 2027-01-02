@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { appCommands } from '@dripnex/command-registry/definitions';
-import { NOW_BOARD_ENABLED } from '../data/nowBoard';
+import { availableAppCommands } from '../utils/availableCommands';
 import { registry } from './useCommandRegistry';
 
 interface AppCommandHandlers {
@@ -82,8 +81,7 @@ export function useRegisterAppCommands(handlers: AppCommandHandlers): void {
 
     const unregisters: Array<() => void> = [];
 
-    for (const def of appCommands) {
-      if (def.id === 'app:open-now-board' && !NOW_BOARD_ENABLED) continue;
+    for (const def of availableAppCommands) {
       const executor = executors[def.id];
       if (executor) {
         const unregister = registry.register({
