@@ -3,8 +3,8 @@
  *
  * Tokens stay on disk unless the API says they are expired (401).
  * A network blip must not log the user out.
- * Leftover continue-locally identity is not a session — AuthGate requires
- * a consumed magic-link (JWT in TokenStorage).
+ * Leftover continue-locally identity is not a session. A session
+ * needs a consumed magic link (JWT in TokenStorage).
  */
 
 import { ApiError } from './apiClient.js';
