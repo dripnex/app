@@ -33,6 +33,7 @@
   },
   "dependencies": {
     "@1password/sdk": "^0.6.0",
+    "@base-ui/react": "1.10.0",
     "@codemirror/autocomplete": "^6.20.4",
     "@codemirror/commands": "^6.11.2",
     "@codemirror/lang-markdown": "^6.5.3",
@@ -41,6 +42,8 @@
     "@codemirror/search": "^6.7.3",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.4",
+    "@headless-tree/core": "1.8.1",
+    "@headless-tree/react": "1.8.1",
     "@lezer/common": "1.5.7",
     "@lezer/highlight": "^1.2.5",
     "@lobehub/icons-static-svg": "^1.107.0",

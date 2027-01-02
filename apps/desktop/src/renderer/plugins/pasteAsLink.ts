@@ -37,7 +37,7 @@ export const pasteAsLinkPlugin: PluginManifest = {
 
     const removeMenu = context.menu.add({
       label: 'Paste as Link',
-      accelerator: 'Mod+Shift+K',
+      accelerator: 'Mod+Alt+V',
       click: () => void paste(),
     });
 

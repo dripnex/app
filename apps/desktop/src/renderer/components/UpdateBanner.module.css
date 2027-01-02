@@ -5,7 +5,7 @@
   gap: 0.75rem;
   padding: 0.35rem 1rem;
   background: var(--accent-primary, var(--accent));
-  color: #fff;
+  color: var(--text-on-accent);
   font-size: 0.75rem;
   line-height: 1;
   flex-shrink: 0;
@@ -18,7 +18,7 @@
 .action {
   background: none;
   border: none;
-  color: #fff;
+  color: inherit;
   font-size: 0.75rem;
   text-decoration: underline;
   cursor: pointer;
@@ -33,7 +33,7 @@
 .dismiss {
   background: none;
   border: none;
-  color: #fff;
+  color: inherit;
   cursor: pointer;
   padding: 0;
   margin-left: 0.25rem;

@@ -24,4 +24,10 @@ export const SETTINGS_NAV_ITEMS = [
 
 export type SettingsNavId = (typeof SETTINGS_NAV_ITEMS)[number]['id'];
 
+/** The section a new Settings window was asked to open on, from its URL. */
+export function sectionFromSearch(search: string): SettingsNavId {
+  const asked = new URLSearchParams(search).get('section');
+  return SETTINGS_NAV_ITEMS.find(item => item.id === asked)?.id ?? 'general';
+}
+
 export type SettingsSection = SettingsNavId | 'plugins-install' | 'plugins-updates';

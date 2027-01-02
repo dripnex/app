@@ -48,7 +48,7 @@
 
 .primary {
   background: var(--accent);
-  color: var(--bg-base);
+  color: var(--text-on-accent);
   border-color: var(--accent);
 }
 

@@ -11,9 +11,15 @@ describe('notebookExpandStore', () => {
   });
 
   it('toggles collapse', () => {
-    useNotebookExpandStore.getState().toggle('work');
+    useNotebookExpandStore.getState().syncExpanded(['work'], []);
     expect(useNotebookExpandStore.getState().isExpanded('work')).toBe(false);
-    useNotebookExpandStore.getState().toggle('work');
+    useNotebookExpandStore.getState().syncExpanded(['work'], ['work']);
     expect(useNotebookExpandStore.getState().isExpanded('work')).toBe(true);
+  });
+
+  it('keeps the state of notebooks that are not shown', () => {
+    useNotebookExpandStore.setState({ collapsedIds: ['elsewhere', 'work'] });
+    useNotebookExpandStore.getState().syncExpanded(['work', 'home'], ['work']);
+    expect(useNotebookExpandStore.getState().collapsedIds).toEqual(['elsewhere', 'home']);
   });
 });

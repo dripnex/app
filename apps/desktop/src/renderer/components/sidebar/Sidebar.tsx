@@ -206,7 +206,7 @@ export function Sidebar({ onOpenGraph }: SidebarProps) {
       if (event.key !== 'Escape') return;
       const target = event.target;
       if (target instanceof HTMLElement) {
-        if (target.isContentEditable || target.closest('.cm-editor')) return;
+        if (target.isContentEditable || target.closest('.cm-editor, [role="menu"]')) return;
         const tag = target.tagName;
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       }
@@ -243,7 +243,9 @@ export function Sidebar({ onOpenGraph }: SidebarProps) {
         onOpenGraph={onOpenGraph}
       />
       <SidebarBreadcrumb
-        selectedNotebookId={selectedNotebookId}
+        // Outside a workspace the tree already shows the path, and a breadcrumb
+        // would push the rows down under the pointer.
+        selectedNotebookId={inWorkspace ? selectedNotebookId : null}
         tagFilter={tagFilter}
         onNavigate={handleBreadcrumbNavigate}
         onClearTagFilter={() => setTagFilter(null)}
@@ -261,7 +263,7 @@ export function Sidebar({ onOpenGraph }: SidebarProps) {
           />
         ) : null}
 
-        {!isNotebookContext && (
+        {!inWorkspace && (
           <div className={sc('sidebar-templates')}>
             <div
               className={sc('sidebar-row', selectedNotebookId === 'templates' && 'selected')}

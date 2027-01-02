@@ -1,7 +1,9 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { themeRegistryStore } from '@dripnex/plugin-api';
 import { useSettingsStore, selectAppearance } from '../stores/settings';
-import { computeHoverColor, hexToRgb, scaleCssAlpha, withCssAlpha } from '../utils/colorUtils';
+import { INK_ACCENT } from '../ui/tokens/palette';
+import { scaleCssAlpha, withCssAlpha } from '../utils/colorUtils';
+import { accentTokens } from './accentTokens';
 
 /**
  * Persisted IPC isDark value from the main process nativeTheme.
@@ -10,29 +12,10 @@ import { computeHoverColor, hexToRgb, scaleCssAlpha, withCssAlpha } from '../uti
  */
 let nativeIsDark: boolean | undefined;
 
-/** Keep --accent-primary in lockstep. A lot of chrome reads that, not --accent. */
-const LEGACY_LIGHT_ACCENT = '#0f766e';
-const LIGHT_ACCENT = '#0d8a80';
-
-function resolveAccent(accentColor: string): string {
-  return accentColor.toLowerCase() === LEGACY_LIGHT_ACCENT ? LIGHT_ACCENT : accentColor;
-}
-
 function applyAccent(accentColor: string): void {
-  const color = resolveAccent(accentColor);
   const root = document.documentElement.style;
-  root.setProperty('--accent', color);
-  root.setProperty('--accent-primary', color);
-
-  const hoverColor = computeHoverColor(color);
-  root.setProperty('--accent-hover', hoverColor);
-
-  const rgb = hexToRgb(color);
-  if (rgb) {
-    root.setProperty(
-      '--accent-muted',
-      `rgba(${Math.round(rgb.r)}, ${Math.round(rgb.g)}, ${Math.round(rgb.b)}, 0.18)`
-    );
+  for (const [name, value] of Object.entries(accentTokens(accentColor))) {
+    root.setProperty(name, value);
   }
 }
 
@@ -113,7 +96,7 @@ export function useAppearanceSettings(): void {
   const appearance = useSettingsStore(selectAppearance);
 
   const theme = appearance?.theme || 'dark';
-  const accentColor = appearance?.accentColor || '#5eead4';
+  const accentColor = appearance?.accentColor || INK_ACCENT;
   const zoomLevel = appearance?.zoomLevel || '1.0';
   const paletteActive = Boolean(appearance?.activeThemeId);
   const frostTransparency = appearance?.frostTransparency ?? 40;

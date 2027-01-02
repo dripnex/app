@@ -7,7 +7,8 @@ import { frostedWindowOptions, wireFrosted } from './vibrancy.js';
 
 let settingsWindow: BrowserWindow | null = null;
 
-export function createSettingsWindow(): BrowserWindow {
+/** `section` picks the page a new Settings window opens on. An open window is only focused. */
+export function createSettingsWindow(section?: string): BrowserWindow {
   if (settingsWindow && !settingsWindow.isDestroyed()) {
     settingsWindow.focus();
     return settingsWindow;
@@ -42,12 +43,13 @@ export function createSettingsWindow(): BrowserWindow {
     settingsWindow = null;
   });
 
+  const query: Record<string, string> = { view: 'settings', ...(section ? { section } : {}) };
   const devBase = rendererDevBase();
   if (devBase) {
-    void loadDevRenderer(settingsWindow, `${devBase}?view=settings`);
+    void loadDevRenderer(settingsWindow, `${devBase}?${new URLSearchParams(query)}`);
   } else {
     void settingsWindow.loadFile(rendererHtmlPath(), {
-      query: { view: 'settings' },
+      query,
     });
   }
 

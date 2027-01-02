@@ -16,7 +16,7 @@ export function PaletteCard({
   const base = tokens['--bg-base'] ?? '#111';
   const surface = tokens['--bg-surface'] ?? base;
   const elevated = tokens['--bg-elevated'] ?? surface;
-  const accent = tokens['--accent'] ?? '#5eead4';
+  const accent = tokens['--accent'] ?? '#ecf0ef';
   const text = tokens['--text-primary'] ?? '#f4f4f5';
   const muted = tokens['--text-muted'] ?? 'rgba(255,255,255,0.35)';
   const border = tokens['--border'] ?? 'rgba(255,255,255,0.08)';

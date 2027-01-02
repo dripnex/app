@@ -60,7 +60,7 @@ export const cycleQuotePlugin: PluginManifest = {
       },
       cycle
     );
-    const removeMenu = context.menu.add({ label: 'Cycle Quote', click: cycle });
+    const removeMenu = context.menu.add({ label: 'Cycle Quote', command: 'cycle' });
 
     return {
       dispose() {

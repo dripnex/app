@@ -1,4 +1,5 @@
-import { useState, useCallback, useMemo, type ReactElement } from 'react';
+import { useState, useCallback, useMemo, useRef, type ReactElement } from 'react';
+import { Dialog } from '@base-ui/react/dialog';
 import { WidgetType, Decoration, EditorView, keymap, type DecorationSet } from '@codemirror/view';
 import { EditorSelection, RangeSetBuilder, StateField, type EditorState } from '@codemirror/state';
 import type { PluginManifest, ZoneComponentProps } from '@dripnex/plugin-api';
@@ -15,6 +16,7 @@ import {
 } from '@dripnex/tables';
 import React from 'react';
 import { cssm } from '../lib/cssm';
+import { countLabel } from './wordCount';
 import tableStyles from './tables.module.css';
 
 export { findTableRanges, findTableAtCursor, parseGfmTable, generateGfmTable, tableToCsv };
@@ -35,6 +37,7 @@ function InsertTableModal({ meta }: InsertTableModalProps) {
   const [hoverRow, setHoverRow] = useState(0);
   const [hoverCol, setHoverCol] = useState(0);
 
+  const gridRef = useRef<HTMLDivElement>(null);
   const maxRows = 10;
   const maxCols = 6;
 
@@ -46,36 +49,67 @@ function InsertTableModal({ meta }: InsertTableModalProps) {
     [insertFn, closeFn]
   );
 
+  const moveTo = (e: React.KeyboardEvent, r: number, c: number) => {
+    const [dr, dc] =
+      e.key === 'ArrowDown'
+        ? [1, 0]
+        : e.key === 'ArrowUp'
+          ? [-1, 0]
+          : e.key === 'ArrowRight'
+            ? [0, 1]
+            : e.key === 'ArrowLeft'
+              ? [0, -1]
+              : [0, 0];
+    if (!dr && !dc) return;
+    e.preventDefault();
+    const row = Math.min(maxRows, Math.max(1, r + dr));
+    const col = Math.min(maxCols, Math.max(1, c + dc));
+    gridRef.current?.querySelector<HTMLElement>(`[data-cell="${row}-${col}"]`)?.focus();
+  };
+
   return (
-    <div className={sc('insert-table-modal')} onClick={e => e.stopPropagation()}>
-      <div className={sc('insert-table-modal-header')}>
-        <span className={sc('insert-table-modal-title')}>Insert Table</span>
-        <span className={sc('insert-table-modal-size')}>
-          {hoverRow > 0 && hoverCol > 0 ? `${hoverRow} x ${hoverCol}` : 'Select size'}
-        </span>
-      </div>
-      <div className={sc('insert-table-modal-grid')}>
-        {Array.from({ length: maxRows }, (_, r) => (
-          <div key={r} className={sc('insert-table-modal-row')}>
-            {Array.from({ length: maxCols }, (_, c) => (
-              <button
-                key={c}
-                className={sc(
-                  'insert-table-modal-cell',
-                  r + 1 <= hoverRow && c + 1 <= hoverCol && 'active'
-                )}
-                onMouseEnter={() => {
-                  setHoverRow(r + 1);
-                  setHoverCol(c + 1);
-                }}
-                onClick={() => handleInsert(r + 1, c + 1)}
-                aria-label={`${r + 1} rows, ${c + 1} columns`}
-              />
+    <Dialog.Root open onOpenChange={open => !open && closeFn?.()}>
+      <Dialog.Portal>
+        <Dialog.Backdrop className={sc('insert-table-backdrop')} />
+        <Dialog.Popup className={sc('insert-table-modal')}>
+          <div className={sc('insert-table-modal-header')}>
+            <Dialog.Title className={sc('insert-table-modal-title')}>Insert table</Dialog.Title>
+            <span className={sc('insert-table-modal-size')}>
+              {hoverRow > 0 && hoverCol > 0 ? `${hoverRow} × ${hoverCol}` : 'Pick a size'}
+            </span>
+          </div>
+          <div ref={gridRef} className={sc('insert-table-modal-grid')}>
+            {Array.from({ length: maxRows }, (_, r) => (
+              <div key={r} className={sc('insert-table-modal-row')}>
+                {Array.from({ length: maxCols }, (_, c) => {
+                  const show = () => {
+                    setHoverRow(r + 1);
+                    setHoverCol(c + 1);
+                  };
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      data-cell={`${r + 1}-${c + 1}`}
+                      tabIndex={r === 0 && c === 0 ? 0 : -1}
+                      className={sc(
+                        'insert-table-modal-cell',
+                        r + 1 <= hoverRow && c + 1 <= hoverCol && 'active'
+                      )}
+                      onMouseEnter={show}
+                      onFocus={show}
+                      onKeyDown={e => moveTo(e, r + 1, c + 1)}
+                      onClick={() => handleInsert(r + 1, c + 1)}
+                      aria-label={`${countLabel(r + 1, 'row')}, ${countLabel(c + 1, 'column')}`}
+                    />
+                  );
+                })}
+              </div>
             ))}
           </div>
-        ))}
-      </div>
-    </div>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 
@@ -386,7 +420,10 @@ export const tablesPlugin: PluginManifest = {
     // --- Feature 1: Insert Table command + modal ---
     const insertTable = (rows: number, cols: number) => {
       const md = generateGfmTable(rows, cols);
-      context.editor.insertAtCursor('\n' + md + '\n');
+      const next = context.editor.getContent()[context.editor.getSelection().to];
+      // Text right under a table would become one of its rows.
+      const gap = next && next !== '\n' ? '\n\n' : '\n';
+      context.editor.insertAtCursor('\n' + md + gap);
       context.editor.focus();
     };
 

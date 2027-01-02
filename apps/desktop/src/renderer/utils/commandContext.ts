@@ -36,6 +36,12 @@ export function resolveCommandContext(
   return 'app';
 }
 
+/** An open menu or dialog closes itself on Escape. The note behind it stays open. */
+export function ownsEscape(target: unknown): boolean {
+  if (matchesClosest(target, '.command-palette-overlay')) return false;
+  return matchesClosest(target, '[role="menu"], [aria-modal="true"], [data-base-ui-portal]');
+}
+
 function isFormInput(target: unknown): boolean {
   if (!target || typeof target !== 'object') return false;
   const el = target as ContextTarget;

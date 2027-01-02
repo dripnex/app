@@ -1016,18 +1016,24 @@ describe('cycleList', () => {
 
 describe('csvPreview', () => {
   it('wraps the selection in a csv fence and leaves an empty fence at the cursor', () => {
-    expect(csvFencePlan(0, 0, '', 'csv')).toEqual({
+    expect(csvFencePlan(0, 0, '', 'csv', '')).toEqual({
       from: 0,
       to: 0,
       text: '```csv\n\n```',
       cursor: 7,
     });
-    expect(csvFencePlan(4, 11, 'a,b\n1,2', 'tsv')).toEqual({
+    expect(csvFencePlan(4, 11, 'a,b\n1,2', 'tsv', 'top\na,b\n1,2')).toEqual({
       from: 4,
       to: 11,
       text: '```tsv\na,b\n1,2\n```',
       cursor: 14,
     });
+  });
+
+  it('keeps the text around a new fence outside it', () => {
+    expect(csvFencePlan(3, 3, '', 'csv', 'ant bee').text).toBe('\n```csv\n\n```\n');
+    expect(csvFencePlan(0, 0, '', 'csv', 'ant').text).toBe('```csv\n\n```\n');
+    expect(csvFencePlan(4, 4, '', 'csv', 'ant\n').text).toBe('```csv\n\n```');
   });
 
   it('splits csv and tsv into rows', () => {

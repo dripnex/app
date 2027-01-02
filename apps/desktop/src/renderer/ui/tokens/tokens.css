@@ -29,39 +29,50 @@
   --space-10: 40px;
 
   /* ── Surfaces ─────────────────────────────────────────────────────────────── */
-  --bg-base: #0a0b0d;
-  --bg-surface: #111214;
-  --bg-elevated: #18191c;
-  --bg-inset: #0d0e10;
-  --bg-hover: rgba(255, 255, 255, 0.05);
-  --bg-active: rgba(255, 255, 255, 0.08);
+  --bg-base: #22282b;
+  --bg-surface: #1b2023;
+  --bg-elevated: #2b3235;
+  --bg-inset: #22282b;
+  --bg-hover: rgba(236, 240, 239, 0.07);
+  --bg-active: rgba(236, 240, 239, 0.13);
 
   /* ── Borders ──────────────────────────────────────────────────────────────── */
-  --border: rgba(255, 255, 255, 0.08);
-  --border-subtle: rgba(255, 255, 255, 0.04);
-  --border-strong: rgba(255, 255, 255, 0.12);
-  --border-hover: rgba(255, 255, 255, 0.12);
+  --border: #434d51;
+  --border-subtle: rgba(236, 240, 239, 0.08);
+  --border-strong: #5b676b;
+  --border-hover: #5b676b;
 
   /* ── Text ─────────────────────────────────────────────────────────────────── */
-  --text-primary: #f4f4f5;
-  --text-secondary: rgba(255, 255, 255, 0.7);
-  --text-muted: rgba(255, 255, 255, 0.5);
-  --text-faint: rgba(255, 255, 255, 0.3);
+  --text-primary: #ecf0ef;
+  --text-secondary: #bec8ca;
+  --text-muted: #a3afb2;
+  --text-faint: #879498;
 
+  /* Ink by default: selection, focus, caret and buttons use the text color. */
   /* ── Accent ───────────────────────────────────────────────────────────────── */
-  --accent: #5eead4;
+  --accent: var(--text-primary);
   --accent-primary: var(--accent);
-  --accent-hover: #2dd4bf;
-  --accent-muted: rgba(94, 234, 212, 0.15);
-  --accent-subtle: rgba(94, 234, 212, 0.1);
+  --accent-hover: color-mix(in srgb, var(--accent) 84%, var(--bg-elevated));
+  --accent-muted: color-mix(in srgb, var(--accent) 18%, transparent);
+  --accent-subtle: color-mix(in srgb, var(--accent) 10%, transparent);
+
+  /* Text on an accent fill. useAppearanceSettings overrides it for picked accents. */
+  --on-ink: #1b2023;
+  --text-on-accent: var(--on-ink);
+
+  /* ── Pencil ───────────────────────────────────────────────────────────────── */
+  /* Blue means an agent wrote, suggested or is running this. Nothing else. */
+  --pencil: #8ccfe3;
+  --pencil-wash: #23434e;
+  --pencil-ink: #a9dfef;
 
   /* ── Semantic Colors ──────────────────────────────────────────────────────── */
-  --danger: #f87171;
-  --danger-muted: rgba(248, 113, 113, 0.15);
-  --warning: #fbbf24;
-  --warning-muted: rgba(251, 191, 36, 0.15);
-  --success: #34d399;
-  --success-muted: rgba(52, 211, 153, 0.15);
+  --danger: #f5a69e;
+  --danger-muted: #4a2c2c;
+  --warning: #e6c07b;
+  --warning-muted: rgba(230, 192, 123, 0.16);
+  --success: #8fcf9f;
+  --success-muted: rgba(143, 207, 159, 0.16);
 
   /* ── Links ────────────────────────────────────────────────────────────────── */
   --link: var(--accent);
@@ -69,19 +80,19 @@
 
   /* ── Status (active follows Settings accent) ──────────────────────────────── */
   --status-active: var(--accent);
-  --status-on-hold: #fbbf24;
-  --status-completed: #4ade80;
-  --status-dropped: #fb7185;
+  --status-on-hold: var(--warning);
+  --status-completed: var(--success);
+  --status-dropped: var(--danger);
   --status-error: var(--danger);
 
   /* ── Glass Effects ────────────────────────────────────────────────────────── */
-  --glass-bg: rgba(20, 22, 26, 0.85);
-  --glass-bg-fallback: rgba(20, 22, 26, 0.95);
-  --glass-bg-menu: rgba(40, 45, 55, 0.92);
+  --glass-bg: rgba(34, 40, 43, 0.9);
+  --glass-bg-fallback: rgba(34, 40, 43, 0.97);
+  --glass-bg-menu: rgba(43, 50, 53, 0.97);
   --glass-blur: 28px;
   --glass-saturate: 180%;
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --glass-border-menu: rgba(255, 255, 255, 0.06);
+  --glass-border: var(--border);
+  --glass-border-menu: var(--border);
   --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
 
   /* ── Shadows ──────────────────────────────────────────────────────────────── */
@@ -91,16 +102,17 @@
   --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
 
   /* ── Typography ───────────────────────────────────────────────────────────── */
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+  --font-sans:
+    'Atkinson Hyperlegible Next', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
-  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', 'Consolas', monospace;
+  --font-mono: 'Atkinson Hyperlegible Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
 
-  --text-xs: 11px;
-  --text-sm: 12px;
+  --text-xs: 12px;
+  --text-sm: 13px;
   --text-base: 13px;
-  --text-lg: 14px;
-  --text-xl: 16px;
-  --text-2xl: 18px;
+  --text-lg: 15px;
+  --text-xl: 17px;
+  --text-2xl: 22px;
 
   /* ── Typography Weights ──────────────────────────────────────────────── */
   --font-weight-normal: 400;
@@ -149,21 +161,21 @@
 
   /* ── Editor list marks (Inkdrop --md-list-mark-*) ─────────────────────────── */
   --md-list-mark-color: var(--accent);
-  --md-list-mark-2-color: #60a5fa;
-  --md-list-mark-3-color: #c4b5fd;
+  --md-list-mark-2-color: var(--text-secondary);
+  --md-list-mark-3-color: var(--text-muted);
   --mde-preview-list-marker-color: var(--text-primary);
   --mde-preview-list-marker-2-color: var(--text-primary);
   --mde-preview-list-marker-3-color: var(--text-primary);
 
   /* ── Radii ────────────────────────────────────────────────────────────────── */
   --radius-sm: 4px;
-  --radius-md: 6px;
+  --radius-md: 5px;
   --radius-lg: 8px;
-  --radius-xl: 12px;
+  --radius-xl: 8px;
 
   /* ── Transitions ──────────────────────────────────────────────────────────── */
-  --transition-fast: 150ms ease;
-  --transition-normal: 200ms ease;
+  --transition-fast: 120ms ease;
+  --transition-normal: 120ms ease;
   --transition-slow: 300ms ease;
 
   /* ── Error Tokens (preview plugin errors) ─────────────────────────────────── */
@@ -217,55 +229,69 @@
 /* =============================================================================
    LIGHT THEME
    ============================================================================= */
-:root[data-color-scheme="light"] {
+:root[data-color-scheme='light'] {
   color-scheme: light;
-  /* Warm paper surfaces (Inkdrop-like), not cold gray-50 */
-  --bg-base: #f3f2ee;
-  --bg-surface: #e7e5df;
-  --bg-elevated: #fffcf7;
-  --bg-inset: #eceae4;
-  --bg-hover: rgba(28, 27, 25, 0.06);
-  --bg-active: rgba(28, 27, 25, 0.1);
+  /* Desk (sidebar), panel (list), sheet (note) */
+  --bg-base: #e9edec;
+  --bg-surface: #dde3e3;
+  --bg-elevated: #ffffff;
+  --bg-inset: #e9edec;
+  --bg-hover: rgba(32, 39, 42, 0.06);
+  --bg-active: rgba(32, 39, 42, 0.12);
 
-  --border: rgba(28, 27, 25, 0.12);
-  --border-subtle: rgba(28, 27, 25, 0.08);
-  --border-strong: rgba(28, 27, 25, 0.18);
-  --border-hover: rgba(28, 27, 25, 0.2);
+  --border: #c3cccc;
+  --border-subtle: rgba(32, 39, 42, 0.09);
+  --border-strong: #98a5a7;
+  --border-hover: #98a5a7;
 
-  --text-primary: #3a3834;
-  --text-secondary: rgba(58, 56, 52, 0.78);
-  --text-muted: rgba(58, 56, 52, 0.56);
-  --text-faint: rgba(58, 56, 52, 0.4);
+  --text-primary: #20272a;
+  --text-secondary: #465155;
+  --text-muted: #556064;
+  --text-faint: #6b777b;
 
-  --accent: #0d8a80;
+  --accent: var(--text-primary);
   --accent-primary: var(--accent);
-  --accent-hover: #0b736b;
-  --accent-muted: rgba(13, 138, 128, 0.16);
-  --accent-subtle: rgba(13, 138, 128, 0.1);
+  --accent-hover: color-mix(in srgb, var(--accent) 84%, var(--bg-elevated));
+  --accent-muted: color-mix(in srgb, var(--accent) 16%, transparent);
+  --accent-subtle: color-mix(in srgb, var(--accent) 8%, transparent);
+
+  --on-ink: #ffffff;
+  --text-on-accent: var(--on-ink);
+
+  --pencil: #9fd9ea;
+  --pencil-wash: #e0f3f9;
+  --pencil-ink: #0f5c75;
+
+  --danger: #ad2e2c;
+  --danger-muted: #fbe8e6;
+  --warning: #855400;
+  --warning-muted: rgba(133, 84, 0, 0.12);
+  --success: #2c6a3c;
+  --success-muted: rgba(44, 106, 60, 0.12);
 
   --status-active: var(--accent);
-  --status-on-hold: #d97706;
-  --status-completed: #16a34a;
-  --status-dropped: #e11d48;
+  --status-on-hold: var(--warning);
+  --status-completed: var(--success);
+  --status-dropped: var(--danger);
 
   --cm-list: var(--accent);
   --cm-link: var(--accent);
   --md-list-mark-color: var(--accent);
-  --md-list-mark-2-color: #2563eb;
-  --md-list-mark-3-color: #7c3aed;
+  --md-list-mark-2-color: var(--text-secondary);
+  --md-list-mark-3-color: var(--text-muted);
   --mde-preview-list-marker-color: var(--text-primary);
   --mde-preview-list-marker-2-color: var(--text-primary);
   --mde-preview-list-marker-3-color: var(--text-primary);
 
-  --glass-bg: rgba(247, 246, 243, 0.88);
-  --glass-bg-fallback: rgba(247, 246, 243, 0.96);
-  --glass-bg-menu: rgba(255, 255, 255, 0.94);
-  --glass-border: rgba(28, 27, 25, 0.08);
-  --glass-border-menu: rgba(28, 27, 25, 0.08);
-  --glass-shadow: 0 10px 28px rgba(28, 27, 25, 0.1);
+  --glass-bg: rgba(233, 237, 236, 0.92);
+  --glass-bg-fallback: rgba(233, 237, 236, 0.97);
+  --glass-bg-menu: rgba(255, 255, 255, 0.98);
+  --glass-border: var(--border);
+  --glass-border-menu: var(--border);
+  --glass-shadow: 0 10px 28px rgba(32, 39, 42, 0.16);
 
-  --shadow-sm: 0 1px 2px rgba(28, 27, 25, 0.05);
-  --shadow-md: 0 4px 8px rgba(28, 27, 25, 0.07);
-  --shadow-lg: 0 10px 18px rgba(28, 27, 25, 0.08);
-  --shadow-xl: 0 18px 32px rgba(28, 27, 25, 0.12);
+  --shadow-sm: 0 1px 2px rgba(32, 39, 42, 0.05);
+  --shadow-md: 0 4px 8px rgba(32, 39, 42, 0.07);
+  --shadow-lg: 0 10px 18px rgba(32, 39, 42, 0.08);
+  --shadow-xl: 0 18px 32px rgba(32, 39, 42, 0.12);
 }

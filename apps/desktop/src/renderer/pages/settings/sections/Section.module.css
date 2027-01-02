@@ -90,7 +90,7 @@
 
 .primaryButton {
   background: var(--accent-primary);
-  color: var(--bg-base);
+  color: var(--text-on-accent);
 }
 
 .primaryButton:hover:not(:disabled) {
@@ -241,7 +241,6 @@
   font-size: 0.75rem;
   font-weight: 600;
 }
-
 
 /* ============================================================================
    Update Progress

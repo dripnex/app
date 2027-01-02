@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode, type RefObject } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { EditorView } from '@codemirror/view';
+import { EditorView, ViewPlugin } from '@codemirror/view';
 import {
   PluginHost,
   createEditorAPI,
@@ -426,10 +426,17 @@ export function usePluginRuntime(selectedNoteRef: RefObject<NoteSnapshot | null>
       }
     });
 
+    // Opening a note mounts a new editor with its text already in place, so no
+    // change event fires. Announce it, or word count and friends show zero.
+    const announceDoc = ViewPlugin.define(view => {
+      queueMicrotask(() => editorAPI._notifyDocChanged(view.state.doc.toString()));
+      return {};
+    });
+
     editorPluginStore.getState().register({
       id: '__editor-event-bridge',
       pluginId: '__system',
-      extensions: [ext],
+      extensions: [ext, announceDoc],
     });
 
     return () => {

@@ -7,6 +7,10 @@ interface WordCountState {
   lines: number;
 }
 
+export function countLabel(count: number, unit: string): string {
+  return `${count} ${unit}${count === 1 ? '' : 's'}`;
+}
+
 function WordCountStatus({ meta }: ZoneComponentProps) {
   const editor = meta?.editor as EditorAPI | undefined;
   const [stats, setStats] = useState<WordCountState>({ words: 0, chars: 0, lines: 0 });
@@ -34,9 +38,9 @@ function WordCountStatus({ meta }: ZoneComponentProps) {
 
   return (
     <>
-      <span>{stats.words} words</span>
-      <span>{stats.chars} chars</span>
-      <span>{stats.lines} lines</span>
+      <span>{countLabel(stats.words, 'word')}</span>
+      <span>{countLabel(stats.chars, 'char')}</span>
+      <span>{countLabel(stats.lines, 'line')}</span>
     </>
   );
 }

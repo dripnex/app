@@ -360,7 +360,7 @@
 
 .pluginCategoryPillActive {
   background: var(--accent-primary);
-  color: var(--bg-base);
+  color: var(--text-on-accent);
   border-color: var(--accent-primary);
 }
 
@@ -466,7 +466,7 @@
 
 .pluginMarketplaceInstallBtn:hover:not(:disabled) {
   background: var(--accent-primary);
-  color: var(--bg-base);
+  color: var(--text-on-accent);
 }
 
 .pluginMarketplaceInstallBtn:disabled {
@@ -494,8 +494,12 @@
 }
 
 @keyframes plugin-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .inspectorPanel {

@@ -152,6 +152,28 @@ export function computeHoverColor(color: string): string {
   return darkenColor(color, 0.15);
 }
 
+/** WCAG relative luminance, 0 (black) to 1 (white). */
+function luminance({ r, g, b }: RGB): number {
+  const [lr, lg, lb] = [r, g, b].map(channel => {
+    const c = channel / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb;
+}
+
+const DARK_TEXT = '#1b2023';
+const LIGHT_TEXT = '#ffffff';
+
+/** Dark or light text, whichever contrasts more with the background. */
+export function readableTextOn(background: string): string {
+  const bg = hexToRgb(background);
+  if (!bg) return LIGHT_TEXT;
+  const level = luminance(bg);
+  const onDark = (level + 0.05) / (luminance(hexToRgb(DARK_TEXT)!) + 0.05);
+  const onLight = 1.05 / (level + 0.05);
+  return onDark >= onLight ? DARK_TEXT : LIGHT_TEXT;
+}
+
 /**
  * Multiply a CSS color's alpha by `keep` (0–1). Used to push frosted
  * surfaces toward the desktop without rewriting the palette.

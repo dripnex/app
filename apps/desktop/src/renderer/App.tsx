@@ -311,6 +311,7 @@ function SignedInApp({
   const isLoading = searchNotesQuery.isFetching && searchNotesQuery.isLoading;
 
   const {
+    createNoteWith,
     handleNewNote,
     handleSelectNote,
     handleCreateLinkedNote,
@@ -426,14 +427,14 @@ function SignedInApp({
   }, []);
 
   const handleWelcomeComplete = useCallback(
-    (createNote: boolean) => {
+    (content: string | null) => {
       localStorage.setItem('dripnex-onboarding-done', 'true');
       onFinishedOnboarding();
-      if (createNote) {
-        void handleNewNote();
+      if (content !== null) {
+        void createNoteWith(content);
       }
     },
-    [handleNewNote, onFinishedOnboarding]
+    [createNoteWith, onFinishedOnboarding]
   );
 
   if (showWelcome) {

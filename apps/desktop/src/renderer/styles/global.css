@@ -2,6 +2,7 @@
  * Dripnex Desktop - Global Styles
  */
 
+@import '../assets/fonts/fonts.css';
 @import '../ui/tokens/tokens.css';
 @import './tables.css';
 
@@ -9,6 +10,13 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 html,

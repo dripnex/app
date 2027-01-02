@@ -13,8 +13,8 @@ export function registerWindowHandlers(): void {
     return { ok: true };
   });
 
-  ipcMain.handle('window:openSettings', async () => {
-    createSettingsWindow();
+  ipcMain.handle('window:openSettings', async (_event, section: unknown) => {
+    createSettingsWindow(typeof section === 'string' ? section : undefined);
     return { ok: true };
   });
 

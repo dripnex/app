@@ -115,7 +115,9 @@
   border-radius: var(--radius-md, 6px);
   background: var(--color-bg-secondary, #fafafa);
   color: var(--color-text-primary, #333);
-  transition: border-color 0.15s, box-shadow 0.15s;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .input:focus {
@@ -159,7 +161,7 @@
   padding: var(--space-3) var(--space-4);
   font-size: 14px;
   font-weight: 500;
-  color: white;
+  color: var(--text-on-accent);
   background: var(--color-primary, #3b82f6);
   border: none;
   border-radius: var(--radius-md, 6px);
@@ -337,7 +339,7 @@
   padding: 14px var(--space-4);
   font-size: 14px;
   font-weight: 500;
-  color: white;
+  color: var(--text-on-accent);
   background: var(--color-primary, #3b82f6);
   border: none;
   border-radius: var(--radius-md, 6px);
@@ -370,8 +372,8 @@
 }
 
 .planButtonRecommended .savingsBadge {
-  color: white;
-  background: rgba(255, 255, 255, 0.2);
+  color: inherit;
+  background: color-mix(in srgb, currentColor 20%, transparent);
 }
 
 .waitingHint {

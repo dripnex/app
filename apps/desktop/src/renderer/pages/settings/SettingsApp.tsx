@@ -21,7 +21,7 @@ import { UpdatesSection } from './sections/UpdatesSection';
 import { PluginsSection } from './sections/PluginsSection';
 import { EncryptionSection } from './sections/EncryptionSection';
 import { IntegrationsSection } from './sections/IntegrationsSection';
-import type { SettingsSection } from './settingsNav';
+import { sectionFromSearch, type SettingsSection } from './settingsNav';
 
 export type { SettingsSection };
 
@@ -31,7 +31,9 @@ export function SettingsApp() {
   useThemeOverrides();
   useAppearanceSettings();
   useAuthSessionEvents();
-  const [activeSection, setActiveSection] = useState<SettingsSection>('general');
+  const [activeSection, setActiveSection] = useState<SettingsSection>(() =>
+    sectionFromSearch(window.location.search)
+  );
 
   const renderSection = () => {
     switch (activeSection) {
