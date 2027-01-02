@@ -18,6 +18,7 @@ import {
   LOCAL_SERVER_START_POLL_MS,
   MCP_DID_NOT_START,
   MCP_LOAD_ERROR,
+  MCP_NO_STABLE_PATH,
   MCP_STARTING,
   isCurrentStartGeneration,
   localServerBodyState,
@@ -100,7 +101,7 @@ export function McpCard() {
   }, [copied]);
 
   const httpOn = integrations.httpApiEnabled || integrations.mcpEnabled || Boolean(info?.running);
-  const launch = info
+  const launch = info?.mcpCommand
     ? launchFromConnection({
         dbPath: info.dbPath,
         mcpCommand: info.mcpCommand,
@@ -209,20 +210,28 @@ export function McpCard() {
             </div>
           </Field>
 
-          <SnippetBlock
-            id="mcp-claude"
-            label="Claude Code"
-            value={claude}
-            copied={copied === 'claude'}
-            onCopy={() => void copy('claude', claude)}
-          />
-          <SnippetBlock
-            id="mcp-codex"
-            label="Codex"
-            value={codex}
-            copied={copied === 'codex'}
-            onCopy={() => void copy('codex', codex)}
-          />
+          {launch ? (
+            <>
+              <SnippetBlock
+                id="mcp-claude"
+                label="Claude Code"
+                value={claude}
+                copied={copied === 'claude'}
+                onCopy={() => void copy('claude', claude)}
+              />
+              <SnippetBlock
+                id="mcp-codex"
+                label="Codex"
+                value={codex}
+                copied={copied === 'codex'}
+                onCopy={() => void copy('codex', codex)}
+              />
+            </>
+          ) : (
+            <p className={styles.callout} data-tone="warn">
+              {MCP_NO_STABLE_PATH}
+            </p>
+          )}
 
           <SettingToggle
             flush
