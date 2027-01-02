@@ -80,4 +80,39 @@ test.describe('app launch (smoke)', () => {
       await cleanup();
     }
   });
+
+  test('a new workspace starts without the internal planning note', async () => {
+    const { window, cleanup } = await launchApp();
+    try {
+      await openFirstNote(window);
+      // Anything seeded at startup lands within moments of the workspace opening.
+      await window.waitForTimeout(1_000);
+      await expect(window.getByText('Now / Next / Not')).toHaveCount(0);
+
+      await window.keyboard.press('ControlOrMeta+p');
+      await window.getByRole('combobox').fill('Living Board');
+      await expect(window.getByText('Open Living Board')).toHaveCount(0);
+    } finally {
+      await cleanup();
+    }
+  });
+
+  test('the command palette opens from the editor and from the note list', async () => {
+    const { window, cleanup } = await launchApp();
+    try {
+      const editor = await openFirstNote(window);
+      const palette = window.getByRole('combobox');
+      await editor.click();
+      await window.keyboard.press('ControlOrMeta+p');
+      await expect(palette).toBeVisible();
+      await window.keyboard.press('Escape');
+      await expect(palette).toHaveCount(0);
+
+      await editor.blur();
+      await window.keyboard.press('ControlOrMeta+p');
+      await expect(palette).toBeVisible();
+    } finally {
+      await cleanup();
+    }
+  });
 });
