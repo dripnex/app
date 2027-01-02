@@ -180,26 +180,6 @@ normal start shows neither. No spinners. If the app cannot start,
 `StartupProblem.tsx` says what failed and where the notes are. Never claim more
 than is known about the file.
 
-## AuthGate
-
-Not mounted since ADR 007. These rules apply only if it returns.
-
-AuthGate is the first window. Sign in / Sign up tabs, magic-link email.
-No guest skip. See ADR 002.
-
-Visual rules:
-
-- Screen fills `--bg-base`. Card is glass + `--radius-xl`.
-- Backdrop may move, but colors come from surface tokens (no blue
-  wash). `prefers-reduced-motion` freezes the mesh.
-- Follows `data-color-scheme` like the rest of the app.
-- Tabs sit on `--bg-inset`; active tab is `--bg-elevated`.
-- Input focus matches the Input primitive (accent border + muted ring).
-- Primary button matches `Button` primary (`--accent` fill).
-
-Whether the mesh stays at all is a Tomás call (brand says no
-gradients). Polish may quiet it; do not remove the gate.
-
 ---
 
 ## Note list chrome
