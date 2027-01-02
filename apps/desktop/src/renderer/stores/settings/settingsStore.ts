@@ -60,7 +60,14 @@ interface SettingsStore {
  * Migrate settings from older versions to current version.
  * Add cases here when bumping SETTINGS_VERSION.
  */
-function migrateSettings(persisted: unknown, version: number): { settings: SettingsSchema } {
+/**
+ * Defaults before v10. A picked Teal looks the same as the old default, so it
+ * moves to ink too; Teal is still in Settings.
+ */
+const OLD_DEFAULT_ACCENTS = ['#5eead4', '#0d8a80', '#0f766e'];
+const OLD_DEFAULT_EDITOR_FONT = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+export function migrateSettings(persisted: unknown, version: number): { settings: SettingsSchema } {
   // Type guard for persisted state
   const state = persisted as { settings?: Partial<SettingsSchema> } | undefined;
 
@@ -180,6 +187,26 @@ function migrateSettings(persisted: unknown, version: number): { settings: Setti
         frostTransparency:
           mutable.appearance?.frostTransparency ?? DEFAULT_APPEARANCE.frostTransparency,
       },
+    };
+  }
+
+  // Migration: v9 -> v10 (ink accent and Atkinson Hyperlegible Mono as defaults)
+  if (version < 10) {
+    const appearance = { ...DEFAULT_APPEARANCE, ...mutable.appearance };
+    const editor = { ...DEFAULT_EDITOR, ...mutable.editor };
+    const usesOldAccent =
+      !appearance.activeThemeId &&
+      OLD_DEFAULT_ACCENTS.includes(String(appearance.accentColor).toLowerCase());
+    mutable = {
+      ...mutable,
+      version: 10,
+      appearance: usesOldAccent
+        ? { ...appearance, accentColor: DEFAULT_APPEARANCE.accentColor }
+        : appearance,
+      editor:
+        editor.fontFamily === OLD_DEFAULT_EDITOR_FONT
+          ? { ...editor, fontFamily: DEFAULT_EDITOR.fontFamily }
+          : editor,
     };
   }
 

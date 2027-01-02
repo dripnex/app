@@ -64,7 +64,7 @@
   composes: btn;
   background: var(--accent);
   border: none;
-  color: var(--bg-base);
+  color: var(--text-on-accent);
 }
 
 .btnPrimary:hover {

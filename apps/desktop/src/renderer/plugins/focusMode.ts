@@ -1,30 +1,66 @@
+import { type EditorState, type Extension, RangeSetBuilder } from '@codemirror/state';
+import {
+  Decoration,
+  type DecorationSet,
+  EditorView,
+  ViewPlugin,
+  type ViewUpdate,
+} from '@codemirror/view';
 import type { PluginManifest } from '@dripnex/plugin-api';
 
 /**
  * Focus Mode — built-in plugin
  *
- * Dims all content except the current paragraph by adding a CSS class
- * to the editor container. Toggle via command palette or keybinding.
+ * Dims everything except the paragraph with the cursor.
  */
 
-const FOCUS_CLASS = 'dripnex-focus-mode';
+/** First and last line (1-based) of the block of text around `pos`. */
+export function paragraphLines(state: EditorState, pos: number): { first: number; last: number } {
+  const blank = (n: number) => state.doc.line(n).text.trim() === '';
+  let first = state.doc.lineAt(pos).number;
+  let last = first;
+  if (blank(first)) return { first, last };
+  while (first > 1 && !blank(first - 1)) first--;
+  while (last < state.doc.lines && !blank(last + 1)) last++;
+  return { first, last };
+}
 
-// Inject global styles for focus mode (once)
-let styleInjected = false;
-function injectFocusModeStyles() {
-  if (styleInjected) return;
-  styleInjected = true;
-  const style = document.createElement('style');
-  style.textContent = `
-    .${FOCUS_CLASS} .cm-line {
-      opacity: 0.3;
-      transition: opacity 150ms ease;
+const dimmed = Decoration.line({ class: 'cm-dimmed' });
+
+function dimOthers(view: EditorView): DecorationSet {
+  const { first, last } = paragraphLines(view.state, view.state.selection.main.head);
+  const builder = new RangeSetBuilder<Decoration>();
+  for (const { from, to } of view.visibleRanges) {
+    for (let pos = from; pos <= to; ) {
+      const line = view.state.doc.lineAt(pos);
+      if (line.number < first || line.number > last) builder.add(line.from, line.from, dimmed);
+      pos = line.to + 1;
     }
-    .${FOCUS_CLASS} .cm-line.cm-activeLine {
-      opacity: 1;
-    }
-  `;
-  document.head.appendChild(style);
+  }
+  return builder.finish();
+}
+
+function focusParagraph(): Extension {
+  return [
+    ViewPlugin.fromClass(
+      class {
+        decorations: DecorationSet;
+        constructor(view: EditorView) {
+          this.decorations = dimOthers(view);
+        }
+        update(update: ViewUpdate) {
+          if (update.docChanged || update.selectionSet || update.viewportChanged) {
+            this.decorations = dimOthers(update.view);
+          }
+        }
+      },
+      { decorations: plugin => plugin.decorations }
+    ),
+    EditorView.theme({
+      '.cm-line': { transition: 'opacity var(--transition-fast)' },
+      '.cm-line.cm-dimmed': { opacity: '0.3' },
+    }),
+  ];
 }
 
 export const focusModePlugin: PluginManifest = {
@@ -33,66 +69,40 @@ export const focusModePlugin: PluginManifest = {
   version: '1.0.0',
   description: 'Dims all content except the current paragraph for focused writing',
 
-  configSchema: {
-    enabled: {
-      type: 'boolean',
-      default: false,
-      description: 'Enable focus mode on startup',
-    },
-  },
-
   activate(context) {
-    injectFocusModeStyles();
+    let remove: (() => void) | null = null;
 
-    let active = context.config.get<boolean>('enabled') ?? false;
-
-    function applyFocusMode() {
-      const editorEl = document.querySelector('.cm-editor');
-      if (!editorEl) return;
-      if (active) {
-        editorEl.classList.add(FOCUS_CLASS);
-      } else {
-        editorEl.classList.remove(FOCUS_CLASS);
+    const apply = (on: boolean) => {
+      if (on && !remove) {
+        remove = context.registerExtensions('focus-paragraph', [focusParagraph()]);
+      } else if (!on && remove) {
+        remove();
+        remove = null;
       }
-    }
+    };
 
-    // Apply on note selection change
-    const offNoteSelected = context.app.onNoteSelected(() => {
-      setTimeout(applyFocusMode, 50);
-    });
-
-    // Apply initially
-    if (active) {
-      setTimeout(applyFocusMode, 100);
-    }
-
-    const unobserve = context.config.observe<boolean>('enabled', value => {
-      active = Boolean(value);
-      applyFocusMode();
-    });
+    apply(context.config.get<boolean>('enabled') ?? false);
+    const unobserve = context.config.observe<boolean>('enabled', value => apply(Boolean(value)));
 
     const unregisterCommand = context.registerCommand(
       {
         id: 'toggle',
         name: 'Toggle Focus Mode',
-        keybinding: { key: 'F', modifiers: ['Mod', 'Shift'] },
+        keybinding: { key: 'f', modifiers: ['Mod', 'Alt'] },
         icon: 'Eye',
       },
       () => {
-        active = !active;
-        context.config.set('enabled', active);
-        applyFocusMode();
-        context.log.info(active ? 'Focus mode enabled' : 'Focus mode disabled');
+        const on = !remove;
+        context.config.set('enabled', on);
+        apply(on);
         return true;
       }
     );
 
     return {
       dispose() {
-        active = false;
-        applyFocusMode();
+        apply(false);
         unobserve();
-        offNoteSelected();
         unregisterCommand();
       },
     };

@@ -2,7 +2,8 @@ import { useCallback, useMemo } from 'react';
 import { useNotebookTree, useNotebookMutations, getAncestorIds } from '../../hooks/useNotebooks';
 import type { NotebookTreeNode } from '../../../preload/index';
 import { findNotebookNode } from '../../utils/notebookTree';
-import { NotebookItem } from './NotebookItem';
+import { NotebookTree } from './NotebookTree';
+import { buildNotebookTreeIndex, type NotebookDropPlan } from './notebookTreeModel';
 import { sc } from './sc';
 
 interface NotebookListProps {
@@ -110,13 +111,16 @@ export function NotebookList({
     return match(displayedTree);
   }, [displayedTree, nameFilter]);
 
-  const visibleTree = useMemo(
-    () => filteredTree.filter(node => node.notebook.id !== 'templates'),
-    [filteredTree]
+  const filtered = nameFilter.trim() !== '';
+  const index = useMemo(
+    () =>
+      buildNotebookTreeIndex(
+        filteredTree.filter(node => node.notebook.id !== 'templates'),
+        filterParentId ?? null,
+        !workspaceRootId
+      ),
+    [filteredTree, filterParentId, workspaceRootId]
   );
-
-  // Sibling IDs at the root level (for reorder)
-  const rootSiblingIds = useMemo(() => visibleTree.map(n => n.notebook.id), [visibleTree]);
 
   const handleRename = useCallback(
     async (id: string, name: string) => {
@@ -140,18 +144,12 @@ export function NotebookList({
     [deleteNotebook, onDeletedNotebook]
   );
 
-  const handleMove = useCallback(
-    async (id: string, newParentId: string | null) => {
-      await moveNotebook.mutateAsync({ id, newParentId });
+  const handleDrop = useCallback(
+    async ({ id, parentId, move, orderedIds }: NotebookDropPlan) => {
+      if (move) await moveNotebook.mutateAsync({ id, newParentId: parentId });
+      if (orderedIds) await reorderNotebooks.mutateAsync({ parentId, orderedIds });
     },
-    [moveNotebook]
-  );
-
-  const handleReorder = useCallback(
-    async (parentId: string | null, orderedIds: string[]) => {
-      await reorderNotebooks.mutateAsync({ parentId, orderedIds });
-    },
-    [reorderNotebooks]
+    [moveNotebook, reorderNotebooks]
   );
 
   // Loading state
@@ -171,28 +169,20 @@ export function NotebookList({
 
   return (
     <div className={sc('notebook-list')}>
-      <ul className={sc('notebook-list-tree')} role="tree" aria-label="Notebooks">
-        {visibleTree.map(node => (
-          <NotebookItem
-            key={node.notebook.id}
-            node={node}
-            depth={0}
-            isSelected={selectedNotebookId === node.notebook.id}
-            isInPath={ancestorIds.has(node.notebook.id)}
-            ancestorIds={ancestorIds}
-            selectedNotebookId={selectedNotebookId}
-            onSelect={onSelectNotebook}
-            onEnterWorkspace={onEnterWorkspace}
-            onRename={handleRename}
-            onDelete={handleDelete}
-            onCreateChild={onRequestCreateChild}
-            onSetIcon={handleSetIcon}
-            onMove={handleMove}
-            onReorder={handleReorder}
-            siblingIds={rootSiblingIds}
-          />
-        ))}
-      </ul>
+      <NotebookTree
+        index={index}
+        filtered={filtered}
+        selectedNotebookId={selectedNotebookId}
+        ancestorIds={ancestorIds}
+        workspaceRootId={workspaceRootId ?? null}
+        onSelect={onSelectNotebook}
+        onEnterWorkspace={onEnterWorkspace}
+        onRename={handleRename}
+        onDelete={handleDelete}
+        onCreateChild={onRequestCreateChild}
+        onSetIcon={handleSetIcon}
+        onDrop={handleDrop}
+      />
     </div>
   );
 }

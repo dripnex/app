@@ -196,7 +196,7 @@ export const footnotesPlugin: PluginManifest = {
       { id: 'previous', name: 'Jump to Previous Footnote', icon: 'Hash' },
       () => jumpAlong('previous')
     );
-    const removeMenu = context.menu.add({ label: 'Insert Footnote', click: insert });
+    const removeMenu = context.menu.add({ label: 'Insert Footnote', command: 'insert' });
     const unpreview = context.preview.on('a:click', detail => {
       const id = footnoteIdFromHref(detail.href);
       if (!id) return;

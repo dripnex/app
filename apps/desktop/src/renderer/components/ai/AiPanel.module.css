@@ -39,8 +39,8 @@
 .ai-panel-context-badge {
   font-size: 10px;
   font-weight: 500;
-  color: var(--accent);
-  background: var(--accent-subtle);
+  color: var(--pencil-ink);
+  background: var(--pencil-wash);
   padding: 2px 8px;
   border-radius: 10px;
   white-space: nowrap;
@@ -84,8 +84,8 @@
 }
 
 .ai-panel-btn.active {
-  color: var(--accent);
-  background: var(--accent-subtle);
+  color: var(--pencil-ink);
+  background: var(--pencil-wash);
 }
 
 /* ── Messages area ─────────────────────────────────────────────────────── */
@@ -121,7 +121,7 @@
 
 .ai-panel-source-index {
   margin-right: 5px;
-  color: var(--accent);
+  color: var(--pencil-ink);
   font-variant-numeric: tabular-nums;
 }
 
@@ -153,7 +153,7 @@
   width: 48px;
   height: 48px;
   border-radius: 12px;
-  background: var(--accent-subtle);
+  background: var(--pencil-wash);
   mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446A9 9 0 1 1 8.25 4.577 7.5 7.5 0 0 0 12 3z'/%3E%3Cpath d='m16 16 2 2'/%3E%3C/svg%3E");
   mask-size: 24px;
   mask-repeat: no-repeat;
@@ -196,7 +196,7 @@
 }
 
 .ai-message--assistant .ai-message-label {
-  color: var(--accent);
+  color: var(--pencil-ink);
 }
 
 .ai-message-content {
@@ -237,7 +237,7 @@
 }
 
 .ai-message-content code {
-  font-family: 'JetBrains Mono', 'SF Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.9em;
   background: var(--bg-elevated);
   padding: 2px 6px;
@@ -272,14 +272,19 @@
   display: inline-block;
   width: 4px;
   height: 16px;
-  background: var(--accent);
+  background: var(--pencil-ink);
   border-radius: 2px;
   animation: ai-blink 1s steps(2) infinite;
 }
 
 @keyframes ai-blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
 }
 
 /* ── Error ─────────────────────────────────────────────────────────────── */
@@ -339,7 +344,7 @@
   background: var(--accent);
   border: none;
   border-radius: 10px;
-  color: var(--bg-base);
+  color: var(--text-on-accent);
   cursor: pointer;
   flex-shrink: 0;
   transition: all 0.15s ease;
@@ -402,8 +407,12 @@
 }
 
 @keyframes ai-spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .ai-tool-call-success {
@@ -438,7 +447,7 @@
 
 .ai-tool-call-btn.approve {
   background: var(--accent);
-  color: var(--bg-base);
+  color: var(--text-on-accent);
   border-color: transparent;
 }
 

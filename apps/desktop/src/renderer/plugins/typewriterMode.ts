@@ -12,19 +12,20 @@ function typewriterScroll(): Extension {
       update(update: ViewUpdate) {
         if (!update.selectionSet && !update.docChanged) return;
 
-        const view = update.view;
-        const head = view.state.selection.main.head;
-        const coords = view.coordsAtPos(head);
-        if (!coords) return;
-
-        const editorRect = view.dom.getBoundingClientRect();
-        const centerY = editorRect.top + editorRect.height / 2;
-        const offset = coords.top - centerY;
-
-        // Only scroll if cursor is more than 40px from center
-        if (Math.abs(offset) > 40) {
-          view.scrollDOM.scrollBy({ top: offset, behavior: 'smooth' });
-        }
+        // CodeMirror forbids reading the layout during an update.
+        update.view.requestMeasure({
+          key: this,
+          read(view) {
+            const coords = view.coordsAtPos(view.state.selection.main.head);
+            if (!coords) return 0;
+            const editor = view.dom.getBoundingClientRect();
+            return coords.top - (editor.top + editor.height / 2);
+          },
+          write(offset, view) {
+            // Leave small moves alone so the page does not twitch.
+            if (Math.abs(offset) > 40) view.scrollDOM.scrollBy({ top: offset });
+          },
+        });
       }
     }
   );
@@ -69,7 +70,7 @@ export const typewriterModePlugin: PluginManifest = {
       {
         id: 'toggle',
         name: 'Toggle Typewriter Mode',
-        keybinding: { key: 't', modifiers: ['Mod', 'Shift'] },
+        keybinding: { key: 'y', modifiers: ['Mod', 'Alt'] },
         icon: 'AlignCenter',
       },
       () => {

@@ -12,7 +12,7 @@ import { usePerformanceStore } from '../../../stores/performanceStore';
 import { SettingGroup } from '../components/SettingGroup';
 import { SettingRow } from '../components/SettingRow';
 import { SettingSelect } from '../components/SettingSelect';
-import { ACCENT_SWATCHES } from '../../../ui/tokens/palette';
+import { ACCENT_OPTIONS, INK_ACCENT } from '../../../ui/tokens/palette';
 import { ColorPicker, RangeInput, type ColorOption } from '../components/controls';
 import { SettingsPage } from '../components/SettingsPage';
 
@@ -38,7 +38,7 @@ const performanceModeOptions = [
   { value: 'low', label: 'Low (No blur)' },
 ];
 
-const accentColorOptions: ColorOption[] = ACCENT_SWATCHES.map(swatch => ({
+const accentColorOptions: ColorOption[] = ACCENT_OPTIONS.map(swatch => ({
   value: swatch.value,
   label: swatch.label,
 }));
@@ -58,7 +58,7 @@ export function AppearanceSection() {
 
   const theme = appearance.theme || 'dark';
   const zoomLevel = appearance.zoomLevel || '1.0';
-  const accentColor = appearance.accentColor || '#5eead4';
+  const accentColor = appearance.accentColor || INK_ACCENT;
   const accentOptions: ColorOption[] = accentColorOptions.some(
     option => option.value.toLowerCase() === accentColor.toLowerCase()
   )
@@ -70,7 +70,7 @@ export function AppearanceSection() {
     updateAppearance({
       theme: value as 'dark' | 'light' | 'system',
       activeThemeId: null,
-      accentColor: value === 'light' ? '#0d8a80' : '#5eead4',
+      accentColor: INK_ACCENT,
     });
   };
 

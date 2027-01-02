@@ -111,7 +111,9 @@
   border: none;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: background var(--transition-fast), color var(--transition-fast);
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
   -webkit-app-region: no-drag;
 }
 
@@ -168,7 +170,9 @@
   margin-top: 6px;
   position: relative;
   z-index: 1;
-  transition: background var(--transition-fast), box-shadow var(--transition-fast);
+  transition:
+    background var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .timelineDotActive {
@@ -381,7 +385,7 @@
 
 .actionBtnPrimary:hover {
   background: var(--accent);
-  color: var(--bg-primary);
+  color: var(--text-on-accent);
 }
 
 /* Diff content */

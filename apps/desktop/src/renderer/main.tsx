@@ -5,7 +5,6 @@ import { LicenseProvider } from './contexts/LicenseContext';
 // Initialize Sentry before App
 import { initSentry } from './sentry';
 initSentry();
-
 import './styles/global.css';
 import { UserStyles } from './components/UserStyles';
 import { UserKeymap } from './components/UserKeymap';
@@ -53,7 +52,7 @@ const LoadingFallback = () => (
       alignItems: 'center',
       justifyContent: 'center',
       height: '100vh',
-      backgroundColor: '#0a0b0d',
+      backgroundColor: '#1b2023',
       color: '#888',
     }}
   >

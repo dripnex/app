@@ -84,7 +84,7 @@ export const cycleListPlugin: PluginManifest = {
       },
       cycle
     );
-    const removeMenu = context.menu.add({ label: 'Cycle List', click: cycle });
+    const removeMenu = context.menu.add({ label: 'Cycle List', command: 'cycle' });
 
     return {
       dispose() {

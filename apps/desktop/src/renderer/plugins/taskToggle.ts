@@ -48,7 +48,7 @@ export const taskTogglePlugin: PluginManifest = {
   id: 'dripnex-task-toggle',
   name: 'Task Toggle',
   version: '1.0.0',
-  description: 'Toggle a GFM checkbox in source: click the mark, or Mod+Shift+Enter',
+  description: 'Toggle a GFM checkbox in source: click the mark, or Mod+Alt+Enter',
 
   activate(context) {
     const toggle = () => {
@@ -67,7 +67,7 @@ export const taskTogglePlugin: PluginManifest = {
         id: 'toggle',
         name: 'Toggle Task at Cursor',
         icon: 'CheckSquare',
-        keybinding: { key: 'Enter', modifiers: ['Mod', 'Shift'] },
+        keybinding: { key: 'Enter', modifiers: ['Mod', 'Alt'] },
       },
       toggle
     );

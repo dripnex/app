@@ -1,9 +1,4 @@
-import type {
-  CommandContext,
-  CommandRegistry,
-  KeyBinding,
-  RegisteredCommand,
-} from '@dripnex/command-registry';
+import type { CommandContext } from '@dripnex/command-registry';
 
 type ContextTarget = {
   tagName?: string;
@@ -18,21 +13,6 @@ const FORM_SAFE_APP_COMMANDS = new Set(['app:open-settings']);
 
 export function allowsAppCommandInForm(commandId: string): boolean {
   return FORM_SAFE_APP_COMMANDS.has(commandId);
-}
-
-/**
- * The focused pane's own command wins. Otherwise a chord with a modifier falls
- * back to the app command, so the palette and New Note work from the editor and
- * the list. Bare keys never fall back: they are typing.
- */
-export function findCommandForKey(
-  registry: Pick<CommandRegistry, 'findByKeybinding'>,
-  kb: KeyBinding,
-  context: LiveCommandContext
-): RegisteredCommand | undefined {
-  const own = registry.findByKeybinding(kb, context);
-  if (own || kb.modifiers.length === 0) return own;
-  return registry.findByKeybinding(kb, 'app');
 }
 
 export function resolveCommandContext(
@@ -54,6 +34,12 @@ export function resolveCommandContext(
   const doc = root ?? (typeof document !== 'undefined' ? document : null);
   if (doc?.querySelector('[data-note-list]')) return 'note-list';
   return 'app';
+}
+
+/** An open menu or dialog closes itself on Escape. The note behind it stays open. */
+export function ownsEscape(target: unknown): boolean {
+  if (matchesClosest(target, '.command-palette-overlay')) return false;
+  return matchesClosest(target, '[role="menu"], [aria-modal="true"], [data-base-ui-portal]');
 }
 
 function isFormInput(target: unknown): boolean {

@@ -238,7 +238,7 @@
 .keepLocal {
   border: none;
   background: var(--accent);
-  color: var(--bg-base);
+  color: var(--text-on-accent);
 }
 
 .keepLocal:hover:not(:disabled) {

@@ -64,7 +64,7 @@ Shipped this week:
 - Settings → Plugins opens `init.js` and `styles.css`.
 - Settings → General → Development Mode: Inspect Element + Toggle DevTools.
 - `dripnex.menu.add` lands items in the Plugins application menu.
-- Built-in **Paste as Link** (selection + clipboard URL, Mod+Shift+K).
+- Built-in **Paste as Link** (selection + clipboard URL, Mod+Alt+V).
 - First launch writes `init.js` (Insert Date, Mod+Shift+D) and `styles.css`.
 - Command palette + Plugins menu: Open Init Script, Open User Stylesheet, Open Keymap, Reload Plugins.
 - `keybindings.json` overrides command chords (save to apply). Contexts: editor, note-list (`j`/`k`), app, global.

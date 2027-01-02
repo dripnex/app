@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CommandRegistry } from '@dripnex/command-registry';
-import {
-  allowsAppCommandInForm,
-  findCommandForKey,
-  resolveCommandContext,
-} from '../commandContext';
+import { allowsAppCommandInForm, resolveCommandContext } from '../commandContext';
 
 function el(closestMatch?: string, tagName = 'DIV') {
   return {
@@ -35,40 +30,6 @@ describe('resolveCommandContext', () => {
 
   it('is app when there is no note list', () => {
     expect(resolveCommandContext(el(), { querySelector: () => null })).toBe('app');
-  });
-});
-
-describe('findCommandForKey', () => {
-  const registry = new CommandRegistry();
-  const add = (id: string, context: 'app' | 'editor' | 'note-list', key: string, mod = true) =>
-    registry.register({
-      id,
-      name: id,
-      category: 'app',
-      context,
-      defaultKeybinding: { key, modifiers: mod ? ['Mod'] : [] },
-      showInPalette: true,
-      execute: () => true,
-    });
-  add('app:command-palette', 'app', 'p');
-  add('app:bold-clash', 'app', 'b');
-  add('editor:bold', 'editor', 'b');
-  add('app:bare', 'app', 'x', false);
-
-  it.each(['editor', 'note-list', 'app'] as const)('finds app commands from %s', context => {
-    expect(findCommandForKey(registry, { key: 'p', modifiers: ['Mod'] }, context)?.id).toBe(
-      'app:command-palette'
-    );
-  });
-
-  it('prefers the command of the focused pane', () => {
-    expect(findCommandForKey(registry, { key: 'b', modifiers: ['Mod'] }, 'editor')?.id).toBe(
-      'editor:bold'
-    );
-  });
-
-  it('never turns a bare key into an app command', () => {
-    expect(findCommandForKey(registry, { key: 'x', modifiers: [] }, 'editor')).toBeUndefined();
   });
 });
 

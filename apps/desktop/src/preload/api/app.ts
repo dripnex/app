@@ -50,7 +50,7 @@ export interface EmbedsAPI {
 
 export interface WindowsAPI {
   openNote: (noteId: string, noteTitle: string) => Promise<{ ok: boolean }>;
-  openSettings: () => Promise<{ ok: boolean }>;
+  openSettings: (section?: string) => Promise<{ ok: boolean }>;
   openQuickCapture: () => Promise<{ ok: boolean }>;
   closeSelf: () => Promise<{ ok: boolean }>;
   setButtonVisibility: (visible: boolean) => Promise<{ ok: boolean }>;
@@ -121,7 +121,7 @@ export function createEmbedsApi(): EmbedsAPI {
 export function createWindowsApi(): WindowsAPI {
   return {
     openNote: (noteId, noteTitle) => ipcRenderer.invoke('window:openNote', noteId, noteTitle),
-    openSettings: () => ipcRenderer.invoke('window:openSettings'),
+    openSettings: section => ipcRenderer.invoke('window:openSettings', section),
     openQuickCapture: () => ipcRenderer.invoke('window:openQuickCapture'),
     closeSelf: () => ipcRenderer.invoke('window:closeSelf'),
     setButtonVisibility: visible => ipcRenderer.invoke('window:setButtonVisibility', visible),

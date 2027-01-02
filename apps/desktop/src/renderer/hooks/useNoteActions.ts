@@ -50,35 +50,40 @@ export function useNoteActions({
   const defaultNotebookId = useSettingsStore(s => s.settings.general.defaultNotebookId);
 
   // Create new note (respects current navigation context)
-  const handleNewNote = useCallback(async () => {
-    if (globalFilter === 'trash') {
-      goToAllNotes();
-    }
-    const notebookId =
-      globalFilter === 'trash'
-        ? 'inbox'
-        : selectedNotebookId && selectedNotebookId !== 'templates'
-          ? selectedNotebookId
-          : defaultNotebookId || 'inbox';
-    const newNote = await createNote.mutateAsync({
-      content: '# Untitled\n\n',
-      notebookId,
-    });
-    setSelectedNote(newNote);
-    clearSearch();
-    appAPI._notifyNoteCreated({ id: newNote.id, title: newNote.title, content: newNote.content });
-    dataAPI._notifyNotesChanged({ kind: 'note', action: 'created', id: newNote.id });
-  }, [
-    createNote,
-    selectedNotebookId,
-    defaultNotebookId,
-    globalFilter,
-    goToAllNotes,
-    clearSearch,
-    appAPI,
-    dataAPI,
-    setSelectedNote,
-  ]);
+  const createNoteWith = useCallback(
+    async (content: string) => {
+      if (globalFilter === 'trash') {
+        goToAllNotes();
+      }
+      const notebookId =
+        globalFilter === 'trash'
+          ? 'inbox'
+          : selectedNotebookId && selectedNotebookId !== 'templates'
+            ? selectedNotebookId
+            : defaultNotebookId || 'inbox';
+      const newNote = await createNote.mutateAsync({
+        content,
+        notebookId,
+      });
+      setSelectedNote(newNote);
+      clearSearch();
+      appAPI._notifyNoteCreated({ id: newNote.id, title: newNote.title, content: newNote.content });
+      dataAPI._notifyNotesChanged({ kind: 'note', action: 'created', id: newNote.id });
+    },
+    [
+      createNote,
+      selectedNotebookId,
+      defaultNotebookId,
+      globalFilter,
+      goToAllNotes,
+      clearSearch,
+      appAPI,
+      dataAPI,
+      setSelectedNote,
+    ]
+  );
+
+  const handleNewNote = useCallback(() => createNoteWith('# Untitled\n\n'), [createNoteWith]);
 
   // Select note
   const handleSelectNote = useCallback(
@@ -341,6 +346,7 @@ export function useNoteActions({
   );
 
   return {
+    createNoteWith,
     handleNewNote,
     handleSelectNote,
     handleCreateLinkedNote,

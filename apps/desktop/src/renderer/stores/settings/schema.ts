@@ -11,12 +11,13 @@
  */
 
 import { DEFAULT_MODEL } from '@dripnex/ai-core';
+import { INK_ACCENT } from '../../ui/tokens/palette';
 
 // ============================================================================
 // Version
 // ============================================================================
 
-export const SETTINGS_VERSION = 9;
+export const SETTINGS_VERSION = 10;
 
 // ============================================================================
 // Section Types
@@ -176,8 +177,13 @@ export interface SettingsSchemaV9 extends Omit<SettingsSchemaV8, 'version'> {
   version: 9;
 }
 
+/** V10: ink accent and Atkinson Hyperlegible Mono became the defaults. Same shape. */
+export interface SettingsSchemaV10 extends Omit<SettingsSchemaV9, 'version'> {
+  version: 10;
+}
+
 /** Current settings schema type */
-export type SettingsSchema = SettingsSchemaV9;
+export type SettingsSchema = SettingsSchemaV10;
 
 /** Section keys (excluding version) */
 export type SettingsSection = keyof Omit<SettingsSchema, 'version'>;
@@ -199,7 +205,7 @@ export const DEFAULT_UPDATES: UpdatesSettings = {
 
 export const DEFAULT_APPEARANCE: AppearanceSettings = {
   theme: 'dark',
-  accentColor: '#5eead4',
+  accentColor: INK_ACCENT,
   zoomLevel: '1.0',
   acrylicBackground: false,
   activeThemeId: null,
@@ -220,7 +226,7 @@ export const DEFAULT_AI: AiSettings = {
 
 export const DEFAULT_EDITOR: EditorSettings = {
   fontSize: 14,
-  fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+  fontFamily: "'Atkinson Hyperlegible Mono', ui-monospace, monospace",
   lineHeight: 1.6,
   lineNumbers: false,
   highlightActiveLine: false,

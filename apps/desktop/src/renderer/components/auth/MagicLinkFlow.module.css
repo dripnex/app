@@ -26,7 +26,9 @@
   background: var(--glass-bg-fallback);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  box-shadow:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1),
+    0 10px 10px -5px rgba(0, 0, 0, 0.04);
   width: 90%;
   max-width: 450px;
   position: relative;
@@ -170,7 +172,7 @@
 
 .primaryButton {
   background: var(--accent-primary);
-  color: white;
+  color: var(--text-on-accent);
 }
 
 .primaryButton:hover:not(:disabled) {

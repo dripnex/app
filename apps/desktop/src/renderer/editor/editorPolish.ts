@@ -106,22 +106,26 @@ export function fenceCopyExtension(
         }
       }
 
+      // CodeMirror forbids reading the layout during an update, so place the
+      // button in its next measure pass.
       sync() {
-        const fence = fenceAt(this.view.state.doc.toString(), this.view.state.selection.main.head);
-        if (!fence) {
-          this.button.hidden = true;
-          return;
-        }
-        const from = Math.max(fence.openFrom, this.view.viewport.from);
-        const coords = this.view.coordsAtPos(from);
-        const scroller = this.view.scrollDOM.getBoundingClientRect();
-        if (!coords || coords.top > scroller.bottom - 24) {
-          this.button.hidden = true;
-          return;
-        }
-        const top = Math.max(4, coords.top - scroller.top) + this.view.scrollDOM.scrollTop;
-        this.button.hidden = false;
-        this.button.style.top = `${top}px`;
+        this.view.requestMeasure({
+          key: this,
+          read: view => this.measureTop(view),
+          write: top => {
+            this.button.hidden = top === null;
+            if (top !== null) this.button.style.top = `${top}px`;
+          },
+        });
+      }
+
+      measureTop(view: EditorView): number | null {
+        const fence = fenceAt(view.state.doc.toString(), view.state.selection.main.head);
+        if (!fence) return null;
+        const coords = view.coordsAtPos(Math.max(fence.openFrom, view.viewport.from));
+        const scroller = view.scrollDOM.getBoundingClientRect();
+        if (!coords || coords.top > scroller.bottom - 24) return null;
+        return Math.max(4, coords.top - scroller.top) + view.scrollDOM.scrollTop;
       }
 
       destroy() {
