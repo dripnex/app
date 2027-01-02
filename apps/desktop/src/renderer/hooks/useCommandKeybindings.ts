@@ -1,6 +1,10 @@
 import { useEffect } from 'react';
 import type { KeyModifier, KeyBinding } from '@dripnex/command-registry';
-import { allowsAppCommandInForm, resolveCommandContext } from '../utils/commandContext';
+import {
+  allowsAppCommandInForm,
+  findCommandForKey,
+  resolveCommandContext,
+} from '../utils/commandContext';
 import { registry, getEditorView } from './useCommandRegistry';
 
 /**
@@ -59,8 +63,7 @@ export function useCommandKeybindings(options?: UseCommandKeybindingsOptions): v
       if (!kb) return;
       if (kb.modifiers.length === 0 && context !== 'note-list') return;
 
-      // Try context-specific command first
-      let command = registry.findByKeybinding(kb, context);
+      let command = findCommandForKey(registry, kb, context);
 
       // If in editor context and command is editor-specific, check view exists
       if (command?.context === 'editor') {
