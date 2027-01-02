@@ -5,12 +5,13 @@
  * subscription/billing, and device management.
  */
 
-import { shell } from 'electron';
+import { dialog, shell } from 'electron';
 import { z } from 'zod';
 import { LocalNotePushSchema } from '@dripnex/sync-core';
 import { defineIpcHandler } from '../ipc/registry.js';
 import type { LocalIdentity } from '../services/localIdentity.js';
 import { resolveSession } from '../services/session.js';
+import { createSignInGuard } from '../services/signInGuard.js';
 import type {
   ApiClient,
   EncryptionService,
@@ -42,6 +43,19 @@ const KeyHexSchema = z
   .regex(/^[a-f0-9]+$/i);
 const UrlSchema = z.string().url().max(2048);
 
+async function confirmSignIn(email: string): Promise<boolean> {
+  const { response } = await dialog.showMessageBox({
+    type: 'warning',
+    buttons: ['Cancel', 'Sign in'],
+    defaultId: 0,
+    cancelId: 0,
+    message: `Sign in as ${email}?`,
+    detail:
+      'You did not ask for this link here recently, or it is for a different email. Continue only if this is your account.',
+  });
+  return response === 1;
+}
+
 export function registerAuthSyncHandlers(deps: AuthSyncHandlerDeps): void {
   const {
     apiClient: client,
@@ -50,6 +64,8 @@ export function registerAuthSyncHandlers(deps: AuthSyncHandlerDeps): void {
     encryptionService: encryption,
     localIdentity,
   } = deps;
+
+  const signInGuard = createSignInGuard(confirmSignIn);
 
   sync.onStatusChange(event => {
     deps.broadcastToWindows('sync:status-changed', event);
@@ -65,6 +81,7 @@ export function registerAuthSyncHandlers(deps: AuthSyncHandlerDeps): void {
     handler: async email => {
       try {
         await client.requestMagicLink(email);
+        signInGuard.requested(email);
         return { success: true };
       } catch (error) {
         const raw = error instanceof Error ? error.message : 'Failed to request magic link';
@@ -98,6 +115,9 @@ export function registerAuthSyncHandlers(deps: AuthSyncHandlerDeps): void {
     handler: async token => {
       try {
         const result = await client.verifyMagicLink(token);
+        if (!(await signInGuard.allows(result.user.email))) {
+          return { success: false, error: 'Sign-in canceled. You can ask for a new link.' };
+        }
         await storage.saveTokens(result.accessToken, result.refreshToken);
         deps.broadcastToWindows('auth:signed-in', result.user);
         return { success: true, user: result.user };
