@@ -116,13 +116,27 @@ test.describe('sign-in', () => {
     await expect(window.getByText('Signed in as ana@example.com')).toBeVisible();
   });
 
-  test('with the main window closed, the link opens it again', async () => {
-    await openSignIn(app, window);
-    const settings = app.windows().find(page => page !== window)!;
+  test('with only a note window left, the link opens the main window again', async () => {
+    // Closing every window would quit the app on Windows and Linux.
+    const noteOpened = app.waitForEvent('window');
+    await window.evaluate(async () => {
+      const { dripnex } = globalThis as unknown as {
+        dripnex: {
+          notes: { list: () => Promise<Array<{ id: string }>> };
+          windows: { openNote: (id: string, title: string) => Promise<unknown> };
+        };
+      };
+      const [note] = await dripnex.notes.list();
+      if (!note) throw new Error('No note to open');
+      await dripnex.windows.openNote(note.id, 'Note');
+    });
+    const noteWindow = await noteOpened;
+    await expect(noteWindow.locator('.cm-content')).toBeVisible();
     await window.close();
-    await settings.close();
+
     const reopened = app.waitForEvent('window');
     await openLink(app, 'good');
     await expect((await reopened).getByText('Signed in as ana@example.com')).toBeVisible();
+    expect(noteWindow.isClosed()).toBe(false);
   });
 });
